@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أكاديمية التمريض الاحترافية</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0A2540;
+  --teal: #00B4A0;
+  --teal-light: #00D4BD;
+  --gold: #F4A261;
+  --red: #E63946;
+  --white: #F8FFFE;
+  --glass: rgba(255,255,255,0.07);
+  --glass-border: rgba(0,180,160,0.25);
+  --card-bg: #0F2F50;
+  --text-muted: #7EAFC4;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Tajawal', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── ENTRY SCREEN ─── */
+#entry-screen {
+  position: fixed; inset:0; z-index:1000;
+  background: linear-gradient(135deg, #050F1E 0%, #0A2540 50%, #0D3B6E 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2rem;
+}
+
+.ecg-line {
+  width: 100%; height: 80px;
+  position: absolute; top: 50px; left:0;
+  overflow: hidden;
+}
+.ecg-line svg { width: 200%; height:100%; animation: ecg-scroll 3s linear infinite; }
+@keyframes ecg-scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+.entry-logo {
+  font-size: 3.5rem; font-weight: 900; text-align:center;
+  background: linear-gradient(135deg, var(--teal), var(--teal-light), #fff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1.2;
+}
+.entry-logo span { font-size:1.2rem; font-weight:400; color: var(--text-muted); display:block; -webkit-text-fill-color: var(--text-muted); }
+
+.entry-card {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  padding: 3rem 3.5rem;
+  width: min(480px, 90vw);
+  text-align: center;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+}
+
+.entry-card h2 { font-size:1.5rem; margin-bottom:0.5rem; color:var(--teal-light); }
+.entry-card p { color:var(--text-muted); margin-bottom: 2rem; font-size:0.95rem; }
+
+.name-input {
+  width: 100%; padding: 1rem 1.5rem;
+  background: rgba(255,255,255,0.08); border: 2px solid var(--glass-border);
+  border-radius: 12px; color: #fff; font-family:'Tajawal',sans-serif; font-size:1.1rem;
+  text-align: center; outline:none; transition: border-color .3s;
+  margin-bottom: 1.5rem;
+}
+.name-input::placeholder { color: var(--text-muted); }
+.name-input:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(0,180,160,0.15); }
+
+.btn-enter {
+  width:100%; padding:1rem;
+  background: linear-gradient(135deg, var(--teal), #00876F);
+  border:none; border-radius:12px; color:#fff;
+  font-family:'Tajawal',sans-serif; font-size:1.1rem; font-weight:700;
+  cursor:pointer; transition: transform .2s, box-shadow .2s;
+  letter-spacing:.5px;
+}
+.btn-enter:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(0,180,160,0.4); }
+.btn-enter:active { transform:translateY(0); }
+
+.pulse-ring {
+  width:120px; height:120px; border-radius:50%;
+  background: linear-gradient(135deg, var(--teal), #00876F);
+  display:flex; align-items:center; justify-content:center;
+  font-size:3rem; position:relative; margin: 0 auto 1.5rem;
+}
+.pulse-ring::before, .pulse-ring::after {
+  content:''; position:absolute; inset:-15px; border-radius:50%;
+  border: 2px solid var(--teal); opacity:0;
+  animation: pulse-anim 2s ease-out infinite;
+}
+.pulse-ring::after { animation-delay: .7s; }
+@keyframes pulse-anim { 0%{opacity:.8;transform:scale(1)} 100%{opacity:0;transform:scale(1.5)} }
+
+/* ─── MAIN APP ─── */
+#app { display:none; min-height:100vh; }
+
+/* TOP BAR */
+.topbar {
+  position: sticky; top:0; z-index:100;
+  background: rgba(10,37,64,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  padding: .8rem 2rem;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.topbar-logo { font-size:1.3rem; font-weight:800; color:var(--teal); }
+.topbar-user {
+  display:flex; align-items:center; gap:.8rem;
+  background: var(--glass); border:1px solid var(--glass-border);
+  border-radius: 50px; padding:.4rem 1.2rem .4rem .5rem;
+}
+.avatar {
+  width:36px; height:36px; border-radius:50%;
+  background: linear-gradient(135deg, var(--teal), #00876F);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:.95rem;
+}
+.topbar-score {
+  background: linear-gradient(135deg, var(--gold), #E09542);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  font-weight:700; font-size:1rem;
+}
+
+/* NAV TABS */
+.nav-tabs {
+  display:flex; gap:.5rem; padding:1.5rem 2rem .5rem;
+  overflow-x:auto; scrollbar-width:none;
+}
+.nav-tabs::-webkit-scrollbar { display:none; }
+.nav-tab {
+  padding:.6rem 1.4rem; border-radius:50px; border:1px solid var(--glass-border);
+  background: var(--glass); color:var(--text-muted);
+  font-family:'Tajawal',sans-serif; font-size:.9rem; cursor:pointer;
+  white-space:nowrap; transition: all .25s;
+}
+.nav-tab.active, .nav-tab:hover {
+  background: linear-gradient(135deg, var(--teal), #00876F);
+  color:#fff; border-color: var(--teal); box-shadow:0 4px 15px rgba(0,180,160,.3);
+}
+
+/* ─── SECTIONS ─── */
+.section { display:none; padding:2rem; animation: fadeIn .4s ease; }
+.section.active { display:block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+/* ─── TOPICS GRID ─── */
+.section-title {
+  font-size:1.8rem; font-weight:800; margin-bottom:.5rem;
+  background: linear-gradient(135deg, #fff, var(--teal-light));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.section-sub { color:var(--text-muted); margin-bottom:2rem; font-size:.95rem; }
+
+.topics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap:1.2rem;
+}
+
+.topic-card {
+  background: var(--card-bg);
+  border:1px solid var(--glass-border);
+  border-radius:18px; padding:1.5rem;
+  cursor:pointer; transition: all .3s; position:relative; overflow:hidden;
+}
+.topic-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background: linear-gradient(90deg, var(--teal), var(--teal-light));
+}
+.topic-card:hover { transform:translateY(-4px); box-shadow:0 15px 40px rgba(0,180,160,.2); border-color:var(--teal); }
+.topic-card.locked { opacity:.55; cursor:not-allowed; filter:grayscale(.5); }
+.topic-card.locked:hover { transform:none; box-shadow:none; }
+
+.topic-header { display:flex; align-items:center; gap:1rem; margin-bottom:1rem; }
+.topic-icon { font-size:2rem; }
+.topic-num { font-size:.75rem; color:var(--teal); font-weight:700; letter-spacing:1px; }
+.topic-title { font-size:1.05rem; font-weight:700; line-height:1.3; }
+.topic-desc { font-size:.85rem; color:var(--text-muted); line-height:1.6; }
+.topic-meta {
+  display:flex; gap:.8rem; margin-top:1rem; flex-wrap:wrap;
+}
+.tag {
+  padding:.25rem .8rem; border-radius:50px; font-size:.75rem; font-weight:600;
+  background: rgba(0,180,160,.15); color:var(--teal); border:1px solid rgba(0,180,160,.3);
+}
+.lock-info {
+  position:absolute; top:1rem; left:1rem;
+  background: rgba(10,37,64,.9); border:1px solid rgba(255,255,255,.1);
+  border-radius:8px; padding:.4rem .8rem;
+  font-size:.75rem; color: var(--gold); display:flex; align-items:center; gap:.4rem;
+}
+
+/* ─── TOPIC DETAIL ─── */
+#topic-detail { display:none; position:fixed; inset:0; z-index:200; overflow-y:auto; background:var(--navy); }
+
+.detail-header {
+  background: linear-gradient(135deg, var(--card-bg), #0D3B6E);
+  padding:3rem 2rem 2rem;
+  position:relative;
+}
+.detail-back {
+  position:absolute; top:1.5rem; right:1.5rem;
+  background: var(--glass); border:1px solid var(--glass-border);
+  border-radius:50px; padding:.5rem 1.2rem;
+  cursor:pointer; font-family:'Tajawal',sans-serif; font-size:.9rem; color:#fff;
+  transition: all .2s;
+}
+.detail-back:hover { background: rgba(0,180,160,.2); }
+.detail-icon { font-size:4rem; margin-bottom:1rem; }
+.detail-title { font-size:2rem; font-weight:800; margin-bottom:.5rem; }
+.detail-subtitle { color:var(--text-muted); font-size:1rem; }
+
+.detail-body { padding:2rem; max-width:900px; margin:0 auto; }
+
+.info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; margin-bottom:2rem; }
+.info-box {
+  background:var(--card-bg); border:1px solid var(--glass-border); border-radius:14px; padding:1.2rem;
+  text-align:center;
+}
+.info-box .val { font-size:1.8rem; font-weight:800; color:var(--teal); }
+.info-box .lbl { font-size:.8rem; color:var(--text-muted); margin-top:.3rem; }
+
+.content-block {
+  background: var(--card-bg); border:1px solid var(--glass-border);
+  border-radius:18px; padding:2rem; margin-bottom:2rem;
+}
+.content-block h3 { font-size:1.2rem; color:var(--teal-light); margin-bottom:1.2rem; display:flex; align-items:center; gap:.7rem; }
+.content-block p { color:#cde; line-height:1.9; margin-bottom:1rem; font-size:.97rem; }
+
+.step-list { list-style:none; }
+.step-list li {
+  display:flex; gap:1rem; align-items:flex-start;
+  padding:1rem 0; border-bottom:1px solid rgba(255,255,255,.05);
+}
+.step-list li:last-child { border-bottom:none; }
+.step-num {
+  width:32px; height:32px; border-radius:50%; flex-shrink:0;
+  background: linear-gradient(135deg,var(--teal),#00876F);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:.9rem;
+}
+.step-text { flex:1; line-height:1.7; color:#cde; font-size:.95rem; }
+
+/* Types grid */
+.types-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:1rem; }
+.type-card {
+  background: rgba(0,180,160,.08); border:1px solid rgba(0,180,160,.2);
+  border-radius:14px; padding:1.2rem; text-align:center;
+  transition:all .25s; cursor:default;
+}
+.type-card:hover { background:rgba(0,180,160,.15); transform:translateY(-3px); }
+.type-card .t-icon { font-size:2rem; margin-bottom:.6rem; }
+.type-card .t-name { font-weight:700; font-size:.95rem; margin-bottom:.4rem; }
+.type-card .t-desc { font-size:.78rem; color:var(--text-muted); line-height:1.5; }
+
+/* ─── QUIZ ─── */
+.quiz-container { max-width:700px; margin:0 auto; }
+.quiz-header-bar {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:2rem; background:var(--card-bg); border:1px solid var(--glass-border);
+  border-radius:14px; padding:1rem 1.5rem;
+}
+.quiz-timer {
+  font-size:1.4rem; font-weight:800; color:var(--teal);
+  display:flex; align-items:center; gap:.5rem;
+}
+.quiz-timer.warning { color:var(--red); animation:blink .5s infinite; }
+@keyframes blink { 50%{opacity:.4} }
+.quiz-progress { flex:1; margin:0 1.5rem; }
+.progress-bar-track {
+  height:8px; background:rgba(255,255,255,.1); border-radius:50px; overflow:hidden;
+}
+.progress-bar-fill {
+  height:100%; background:linear-gradient(90deg,var(--teal),var(--teal-light));
+  border-radius:50px; transition:width .5s;
+}
+.progress-text { font-size:.8rem; color:var(--text-muted); margin-top:.4rem; text-align:center; }
+
+.question-card {
+  background:var(--card-bg); border:1px solid var(--glass-border);
+  border-radius:20px; padding:2.5rem; margin-bottom:1.5rem;
+}
+.q-num { font-size:.8rem; color:var(--teal); font-weight:700; letter-spacing:1px; margin-bottom:1rem; }
+.q-text { font-size:1.2rem; font-weight:600; line-height:1.7; margin-bottom:2rem; }
+
+.options-list { display:flex; flex-direction:column; gap:.8rem; }
+.option-btn {
+  width:100%; padding:1rem 1.5rem; text-align:right;
+  background:rgba(255,255,255,.05); border:2px solid rgba(255,255,255,.1);
+  border-radius:12px; color:#fff; font-family:'Tajawal',sans-serif; font-size:1rem;
+  cursor:pointer; transition:all .2s; display:flex; align-items:center; gap:1rem;
+}
+.option-btn:hover { background:rgba(0,180,160,.12); border-color:var(--teal); }
+.option-btn.correct { background:rgba(0,200,100,.15); border-color:#00C864; color:#00C864; }
+.option-btn.wrong { background:rgba(230,57,70,.15); border-color:var(--red); color:var(--red); }
+.option-btn:disabled { cursor:not-allowed; }
+.opt-label {
+  width:32px; height:32px; border-radius:8px; flex-shrink:0;
+  background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:.9rem;
+}
+
+.explanation-box {
+  background:rgba(0,180,160,.1); border:1px solid rgba(0,180,160,.3);
+  border-radius:12px; padding:1.2rem 1.5rem; margin-top:1rem;
+  font-size:.9rem; line-height:1.7; color:#cde;
+}
+
+.quiz-nav { display:flex; gap:1rem; justify-content:space-between; align-items:center; }
+.btn-quiz {
+  padding:.8rem 2rem; border-radius:12px; border:none;
+  font-family:'Tajawal',sans-serif; font-size:1rem; font-weight:700; cursor:pointer;
+  transition:all .2s;
+}
+.btn-primary { background:linear-gradient(135deg,var(--teal),#00876F); color:#fff; }
+.btn-primary:hover { box-shadow:0 8px 25px rgba(0,180,160,.4); transform:translateY(-1px); }
+.btn-secondary { background:var(--glass); border:1px solid var(--glass-border); color:#fff; }
+
+/* Quiz Result */
+.result-card {
+  background:var(--card-bg); border:1px solid var(--glass-border);
+  border-radius:24px; padding:3rem; text-align:center; max-width:600px; margin:2rem auto;
+}
+.result-score {
+  font-size:5rem; font-weight:900;
+  background:linear-gradient(135deg,var(--teal),var(--teal-light));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.result-label { font-size:1.3rem; font-weight:600; margin: .5rem 0 1.5rem; }
+.result-stats { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin-bottom:2rem; }
+.stat-box {
+  background:rgba(255,255,255,.06); border:1px solid var(--glass-border);
+  border-radius:12px; padding:1rem 2rem;
+}
+.stat-box .sv { font-size:1.5rem; font-weight:800; }
+.stat-box .sl { font-size:.8rem; color:var(--text-muted); }
+.stat-box.green .sv { color: #00C864; }
+.stat-box.red .sv { color: var(--red); }
+.stat-box.gold .sv { color: var(--gold); }
+
+.xp-gain {
+  display:inline-flex; align-items:center; gap:.5rem;
+  background:rgba(244,162,97,.15); border:1px solid rgba(244,162,97,.3);
+  border-radius:50px; padding:.5rem 1.5rem; margin-bottom:1.5rem;
+  font-weight:700; color:var(--gold); font-size:1.1rem;
+}
+
+/* ─── LEADERBOARD ─── */
+.leaderboard-wrap { max-width:700px; margin:0 auto; }
+.lb-podium { display:flex; justify-content:center; align-items:flex-end; gap:1rem; margin-bottom:2rem; }
+.podium-spot {
+  text-align:center; position:relative;
+}
+.podium-spot .p-avatar {
+  width:70px; height:70px; border-radius:50%; margin:0 auto .5rem;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.4rem; font-weight:800; border:3px solid;
+}
+.podium-spot:nth-child(1) .p-avatar { border-color:var(--gold); background:rgba(244,162,97,.2); width:90px; height:90px; font-size:1.8rem; }
+.podium-spot:nth-child(2) .p-avatar { border-color:#C0C0C0; background:rgba(192,192,192,.15); }
+.podium-spot:nth-child(3) .p-avatar { border-color:#CD7F32; background:rgba(205,127,50,.15); }
+.podium-block {
+  height:80px; border-radius:10px 10px 0 0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:2rem; font-weight:900; width:100px;
+}
+.podium-spot:nth-child(1) .podium-block { height:120px; background:linear-gradient(0deg,rgba(244,162,97,.3),rgba(244,162,97,.1)); border-top:3px solid var(--gold); }
+.podium-spot:nth-child(2) .podium-block { background:linear-gradient(0deg,rgba(192,192,192,.2),rgba(192,192,192,.05)); border-top:3px solid #C0C0C0; }
+.podium-spot:nth-child(3) .podium-block { background:linear-gradient(0deg,rgba(205,127,50,.2),rgba(205,127,50,.05)); border-top:3px solid #CD7F32; }
+.podium-spot .p-name { font-size:.85rem; font-weight:700; margin-bottom:.3rem; }
+.podium-spot .p-pts { font-size:.8rem; color:var(--gold); }
+
+.lb-table { background:var(--card-bg); border:1px solid var(--glass-border); border-radius:18px; overflow:hidden; }
+.lb-row {
+  display:flex; align-items:center; gap:1rem; padding:1rem 1.5rem;
+  border-bottom:1px solid rgba(255,255,255,.04); transition:background .2s;
+}
+.lb-row:last-child { border-bottom:none; }
+.lb-row:hover { background:rgba(0,180,160,.06); }
+.lb-row.me { background:rgba(0,180,160,.12); border-right:3px solid var(--teal); }
+.lb-rank { width:30px; font-weight:800; font-size:1rem; text-align:center; color:var(--text-muted); }
+.lb-rank.top1 { color:var(--gold); }
+.lb-rank.top2 { color:#C0C0C0; }
+.lb-rank.top3 { color:#CD7F32; }
+.lb-av {
+  width:42px; height:42px; border-radius:50%; flex-shrink:0;
+  background:linear-gradient(135deg,var(--teal),#00876F);
+  display:flex; align-items:center; justify-content:center; font-weight:800;
+}
+.lb-info { flex:1; }
+.lb-name { font-weight:700; font-size:.95rem; }
+.lb-detail { font-size:.78rem; color:var(--text-muted); }
+.lb-pts { font-weight:800; color:var(--gold); }
+.lb-badge { font-size:1.2rem; }
+
+/* ─── VITAL SIGNS ─── */
+.vitals-monitor {
+  background:var(--card-bg); border:2px solid var(--glass-border);
+  border-radius:24px; padding:2rem; margin-bottom:2rem; position:relative;
+  overflow:hidden;
+}
+.vitals-monitor::before {
+  content:''; position:absolute; inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 25px,rgba(0,180,160,.03) 25px,rgba(0,180,160,.03) 26px);
+}
+.vitals-title {
+  font-size:1.1rem; font-weight:700; color:var(--teal); margin-bottom:1.5rem;
+  display:flex; align-items:center; gap:.7rem;
+}
+.vitals-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:1rem; }
+.vital-box {
+  background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.08);
+  border-radius:14px; padding:1.2rem; text-align:center; position:relative;
+}
+.vital-label { font-size:.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:.8px; margin-bottom:.5rem; }
+.vital-value { font-size:1.8rem; font-weight:800; line-height:1; }
+.vital-unit { font-size:.75rem; color:var(--text-muted); }
+.vital-range { font-size:.72rem; color:var(--teal); margin-top:.3rem; }
+.vital-status { font-size:.72rem; font-weight:700; padding:.2rem .6rem; border-radius:50px; margin-top:.5rem; display:inline-block; }
+.vital-status.normal { background:rgba(0,200,100,.15); color:#00C864; }
+.vital-status.high { background:rgba(230,57,70,.15); color:var(--red); }
+.vital-status.low { background:rgba(244,162,97,.15); color:var(--gold); }
+
+.vital-box.heart .vital-value { color:#FF6B6B; }
+.vital-box.bp .vital-value { color:var(--teal); }
+.vital-box.temp .vital-value { color:#FF9F40; }
+.vital-box.spo2 .vital-value { color:#4FC3F7; }
+.vital-box.rr .vital-value { color:#AB47BC; }
+
+.ecg-canvas-wrap { margin-top:1.5rem; border-top:1px solid rgba(255,255,255,.05); padding-top:1rem; }
+.ecg-canvas-wrap label { font-size:.8rem; color:var(--teal); margin-bottom:.5rem; display:block; }
+canvas#ecgCanvas { width:100%; height:80px; }
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  display:none; position:fixed; inset:0; z-index:500;
+  background:rgba(0,0,0,.7); backdrop-filter:blur(8px);
+  align-items:center; justify-content:center;
+}
+.modal-overlay.open { display:flex; }
+.modal-box {
+  background:var(--card-bg); border:1px solid var(--glass-border);
+  border-radius:24px; padding:2.5rem; width:min(500px,90vw);
+  animation:modalIn .3s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes modalIn { from{opacity:0;transform:scale(.8)} to{opacity:1;transform:scale(1)} }
+.modal-icon { font-size:3rem; text-align:center; margin-bottom:1rem; }
+.modal-title { font-size:1.3rem; font-weight:800; text-align:center; margin-bottom:.5rem; }
+.modal-text { color:var(--text-muted); text-align:center; margin-bottom:1.5rem; line-height:1.7; }
+.modal-actions { display:flex; gap:1rem; justify-content:center; }
+.modal-btn {
+  padding:.7rem 2rem; border-radius:10px; border:none;
+  font-family:'Tajawal',sans-serif; font-size:1rem; font-weight:700; cursor:pointer;
+}
+.modal-btn.primary { background:linear-gradient(135deg,var(--teal),#00876F); color:#fff; }
+.modal-btn.ghost { background:var(--glass); border:1px solid var(--glass-border); color:#fff; }
+
+/* ─── NOTIFICATION TOAST ─── */
+.toast {
+  position:fixed; bottom:2rem; left:50%; transform:translateX(-50%);
+  background:linear-gradient(135deg,var(--card-bg),#0D3B6E);
+  border:1px solid var(--teal); border-radius:50px;
+  padding:.8rem 2rem; font-size:.95rem; font-weight:600;
+  z-index:9999; opacity:0; transition:opacity .3s;
+  display:flex; align-items:center; gap:.8rem;
+  box-shadow: 0 10px 40px rgba(0,180,160,.3);
+  white-space:nowrap;
+}
+.toast.show { opacity:1; }
+
+/* countdown */
+.countdown-wrap {
+  background:linear-gradient(135deg,rgba(244,162,97,.12),rgba(244,162,97,.05));
+  border:1px solid rgba(244,162,97,.3); border-radius:14px; padding:1.2rem 1.5rem;
+  display:flex; align-items:center; gap:1rem; margin-bottom:1rem;
+}
+.countdown-icon { font-size:1.5rem; }
+.countdown-text { flex:1; }
+.countdown-text .ct { font-size:.8rem; color:var(--gold); font-weight:700; }
+.countdown-text .cv { font-size:1rem; font-weight:600; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:rgba(255,255,255,.05); }
+::-webkit-scrollbar-thumb { background:var(--teal); border-radius:3px; }
+
+/* Responsive */
+@media(max-width:600px) {
+  .topbar { padding:.8rem 1rem; }
+  .section { padding:1.2rem; }
+  .topics-grid { grid-template-columns:1fr; }
+  .detail-header { padding:2rem 1rem 1.5rem; }
+}
+
+/* ─── ADMIN PANEL ─── */
+#admin-overlay {
+  display:none; position:fixed; inset:0; z-index:2000;
+  background:rgba(0,0,0,.85); backdrop-filter:blur(12px);
+  overflow-y:auto;
+}
+#admin-overlay.open { display:flex; }
+.admin-shell {
+  width:min(1000px,97vw); margin:auto;
+  padding:1.5rem; animation: adminIn .35s cubic-bezier(.34,1.4,.64,1);
+}
+@keyframes adminIn { from{opacity:0;transform:translateY(-30px)} to{opacity:1;transform:translateY(0)} }
+
+.admin-header {
+  display:flex; align-items:center; justify-content:space-between;
+  background:linear-gradient(135deg,#0D1F3C,#1A3A6E);
+  border:1px solid rgba(255,50,50,.3); border-radius:20px 20px 0 0;
+  padding:1.5rem 2rem;
+}
+.admin-logo { display:flex; align-items:center; gap:1rem; }
+.admin-logo .shield { font-size:2.2rem; }
+.admin-logo h1 { font-size:1.4rem; font-weight:900; color:#fff; }
+.admin-logo p { font-size:.8rem; color:rgba(255,180,180,.7); margin-top:.2rem; }
+.admin-close {
+  width:44px; height:44px; border-radius:50%; border:2px solid rgba(255,100,100,.4);
+  background:rgba(255,50,50,.15); color:#ff8080; font-size:1.2rem;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:all .2s;
+}
+.admin-close:hover { background:rgba(255,50,50,.35); color:#fff; }
+
+.admin-tabs {
+  display:flex; background:rgba(10,20,40,.7);
+  border-right:1px solid rgba(255,50,50,.2); border-left:1px solid rgba(255,50,50,.2);
+}
+.admin-tab {
+  flex:1; padding:.9rem; text-align:center; cursor:pointer;
+  font-family:Tajawal,sans-serif; font-size:.9rem; font-weight:600; color:rgba(255,255,255,.5);
+  border-bottom:3px solid transparent; transition:all .25s; background:none; border-top:none; border-left:none; border-right:none;
+}
+.admin-tab.active { color:#fff; border-bottom-color:#e63946; background:rgba(255,50,50,.08); }
+.admin-tab:hover:not(.active) { color:rgba(255,255,255,.8); background:rgba(255,255,255,.04); }
+
+.admin-body {
+  background:rgba(8,18,35,.95); border:1px solid rgba(255,50,50,.2);
+  border-top:none; border-radius:0 0 20px 20px; padding:2rem; min-height:500px;
+}
+.admin-panel { display:none; }
+.admin-panel.active { display:block; animation:fadeIn .3s ease; }
+
+.admin-section-title {
+  font-size:1.1rem; font-weight:800; color:#ff8080; margin-bottom:1.5rem;
+  display:flex; align-items:center; gap:.6rem; padding-bottom:.8rem;
+  border-bottom:1px solid rgba(255,80,80,.15);
+}
+
+/* Admin table */
+.admin-table { width:100%; border-collapse:collapse; }
+.admin-table th {
+  text-align:right; padding:.8rem 1rem; font-size:.8rem; font-weight:700;
+  color:rgba(255,180,180,.7); text-transform:uppercase; letter-spacing:.5px;
+  border-bottom:1px solid rgba(255,80,80,.15);
+}
+.admin-table td {
+  padding:.9rem 1rem; border-bottom:1px solid rgba(255,255,255,.05);
+  vertical-align:middle; font-size:.9rem;
+}
+.admin-table tr:hover td { background:rgba(255,255,255,.03); }
+.admin-table tr:last-child td { border-bottom:none; }
+
+.rank-badge {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:32px; height:32px; border-radius:8px; font-weight:800; font-size:.85rem;
+}
+.rank-1 { background:rgba(244,162,97,.2); color:var(--gold); border:1px solid rgba(244,162,97,.4); }
+.rank-2 { background:rgba(192,192,192,.15); color:#C0C0C0; border:1px solid rgba(192,192,192,.3); }
+.rank-3 { background:rgba(205,127,50,.15); color:#CD7F32; border:1px solid rgba(205,127,50,.3); }
+.rank-n { background:rgba(255,255,255,.06); color:rgba(255,255,255,.5); border:1px solid rgba(255,255,255,.1); }
+
+/* Admin input */
+.admin-input {
+  width:100%; padding:.75rem 1rem;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+  border-radius:10px; color:#fff; font-family:Tajawal,sans-serif; font-size:.95rem;
+  outline:none; transition:border-color .2s;
+}
+.admin-input:focus { border-color:rgba(255,80,80,.5); }
+.admin-input::placeholder { color:rgba(255,255,255,.3); }
+
+.admin-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem; }
+@media(max-width:600px){ .admin-grid { grid-template-columns:1fr; } }
+
+/* Admin buttons */
+.abtn {
+  padding:.6rem 1.2rem; border-radius:8px; border:none; cursor:pointer;
+  font-family:Tajawal,sans-serif; font-size:.85rem; font-weight:700; transition:all .2s;
+}
+.abtn-danger { background:rgba(230,57,70,.2); color:#ff8080; border:1px solid rgba(230,57,70,.3); }
+.abtn-danger:hover { background:rgba(230,57,70,.4); color:#fff; }
+.abtn-success { background:rgba(0,180,100,.2); color:#00D86A; border:1px solid rgba(0,180,100,.3); }
+.abtn-success:hover { background:rgba(0,180,100,.4); color:#fff; }
+.abtn-primary { background:rgba(230,57,70,.8); color:#fff; border:none; }
+.abtn-primary:hover { background:#e63946; }
+.abtn-gold { background:rgba(244,162,97,.2); color:var(--gold); border:1px solid rgba(244,162,97,.3); }
+.abtn-gold:hover { background:rgba(244,162,97,.4); color:#fff; }
+.abtn-info { background:rgba(0,180,160,.15); color:var(--teal); border:1px solid rgba(0,180,160,.3); }
+.abtn-info:hover { background:rgba(0,180,160,.3); color:#fff; }
+
+.admin-stat-row {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:1rem; margin-bottom:2rem;
+}
+.admin-stat {
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+  border-radius:12px; padding:1rem; text-align:center;
+}
+.admin-stat .as-val { font-size:1.8rem; font-weight:800; }
+.admin-stat .as-lbl { font-size:.75rem; color:rgba(255,255,255,.4); margin-top:.2rem; }
+
+.badge-selector { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.5rem; }
+.badge-opt {
+  padding:.3rem .8rem; border-radius:50px; cursor:pointer; font-size:1rem;
+  border:2px solid rgba(255,255,255,.1); background:rgba(255,255,255,.05);
+  transition:all .2s;
+}
+.badge-opt.sel { border-color:var(--gold); background:rgba(244,162,97,.2); }
+
+.admin-log {
+  background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.06);
+  border-radius:10px; padding:1rem; max-height:200px; overflow-y:auto;
+  font-size:.8rem; font-family:monospace; color:#7EAFC4;
+}
+.admin-log .log-entry { padding:.3rem 0; border-bottom:1px solid rgba(255,255,255,.04); }
+.admin-log .log-entry:last-child { border-bottom:none; }
+.log-time { color:rgba(255,100,100,.6); }
+.log-action { color:#00D4BD; }
+
+/* Admin login */
+.admin-login-wrap {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:400px; gap:1.5rem;
+}
+.admin-login-wrap .shield-big { font-size:5rem; }
+.admin-login-wrap h2 { font-size:1.4rem; font-weight:800; color:#ff8080; }
+.admin-login-wrap p { color:rgba(255,255,255,.4); font-size:.9rem; text-align:center; }
+.admin-pin-wrap { display:flex; gap:.8rem; justify-content:center; }
+.pin-dot {
+  width:54px; height:60px; border-radius:12px;
+  background:rgba(255,255,255,.06); border:2px solid rgba(255,80,80,.3);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.8rem; color:#ff8080; font-weight:800; letter-spacing:0;
+  transition:all .2s;
+}
+.pin-dot.filled { border-color:#ff8080; background:rgba(255,80,80,.15); }
+.numpad {
+  display:grid; grid-template-columns:repeat(3,60px); gap:.6rem;
+}
+.numkey {
+  height:54px; border-radius:12px; background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.1); color:#fff; font-size:1.2rem; font-weight:700;
+  cursor:pointer; font-family:Tajawal,sans-serif; transition:all .15s;
+}
+.numkey:hover { background:rgba(255,80,80,.2); border-color:rgba(255,80,80,.4); }
+.numkey:active { transform:scale(.94); }
+.numkey.del { color:#ff8080; }
+.numkey.enter { background:rgba(230,57,70,.3); border-color:rgba(230,57,70,.5); color:#ff8080; }
+
+.shake { animation: shake .4s; }
+@keyframes shake {
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-8px)}
+  40%{transform:translateX(8px)}
+  60%{transform:translateX(-6px)}
+  80%{transform:translateX(6px)}
+}
+
+/* unlock toggle */
+.switch {
+  position:relative; width:50px; height:26px; display:inline-block;
+}
+.switch input { display:none; }
+.slider {
+  position:absolute; inset:0; border-radius:50px; cursor:pointer;
+  background:rgba(255,255,255,.1); transition:.3s;
+}
+.slider:before {
+  content:''; position:absolute; width:20px; height:20px; border-radius:50%;
+  background:#fff; bottom:3px; right:3px; transition:.3s;
+}
+input:checked + .slider { background:var(--teal); }
+input:checked + .slider:before { transform:translateX(-24px); }
+
+</head>
+<body>
+
+<!-- ═══ ENTRY SCREEN ═══ -->
+<div id="entry-screen">
+  <svg class="ecg-line" viewBox="0 0 1200 80" style="position:absolute;top:30px;opacity:.15">
+    <polyline fill="none" stroke="#00B4A0" stroke-width="2" 
+      points="0,40 100,40 120,40 130,15 140,65 150,40 200,40 220,40 
+              230,15 240,65 250,40 300,40 320,40 330,15 340,65 350,40 400,40
+              420,40 430,15 440,65 450,40 500,40 520,40 530,15 540,65 550,40
+              600,40 620,40 630,15 640,65 650,40 700,40 720,40 730,15 740,65 750,40
+              800,40 820,40 830,15 840,65 850,40 900,40 920,40 930,15 940,65 950,40
+              1000,40 1020,40 1030,15 1040,65 1050,40 1100,40 1120,40 1130,15 1140,65 1150,40 1200,40"/>
+  </svg>
+
+  <div style="text-align:center;">
+    <div class="pulse-ring">🏥</div>
+    <div class="entry-logo">
+      أكاديمية التمريض
+      <span>Nursing Academy Pro</span>
+    </div>
+  </div>
+
+  <div class="entry-card">
+    <h2>👋 مرحباً بك</h2>
+    <p>أدخل اسمك للبدء في رحلة التعلم وتسجيل نتائجك في لوحة المتصدرين</p>
+    <input class="name-input" id="playerName" type="text" placeholder="اكتب اسمك هنا..." maxlength="30">
+    <button class="btn-enter" onclick="enterApp()">ابدأ الآن ←</button>
+    <div style="margin-top:1rem;font-size:.8rem;color:var(--text-muted);">
+      🔒 بياناتك محفوظة محلياً على جهازك
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MAIN APP ═══ -->
+<div id="app">
+  <!-- TopBar -->
+  <div class="topbar">
+    <div class="topbar-logo">🏥 أكاديمية التمريض</div>
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <div class="topbar-score" id="topScore">⭐ 0 نقطة</div>
+      <button onclick="openAdmin()" title="لوحة المشرف" style="background:rgba(230,57,70,.12);border:1px solid rgba(230,57,70,.3);border-radius:10px;padding:.45rem .9rem;color:#ff8080;font-family:Tajawal,sans-serif;font-size:.85rem;cursor:pointer;font-weight:700;transition:all .2s;" onmouseover="this.style.background='rgba(230,57,70,.25)'" onmouseout="this.style.background='rgba(230,57,70,.12)'">🛡️ مشرف</button>
+      <div class="topbar-user">
+        <div class="avatar" id="topAvatar">؟</div>
+        <span id="topName" style="font-weight:600;font-size:.9rem;">مجهول</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('topics')">📚 المواضيع</button>
+    <button class="nav-tab" onclick="showSection('quiz')">🧠 المسابقة</button>
+    <button class="nav-tab" onclick="showSection('vitals')">💓 العلامات الحيوية</button>
+    <button class="nav-tab" onclick="showSection('leaderboard')">🏆 المتصدرون</button>
+  </div>
+
+  <!-- ═══ TOPICS SECTION ═══ -->
+  <div class="section active" id="sec-topics">
+    <div class="section-title">📚 مواضيع التمريض</div>
+    <div class="section-sub">50 موضوعاً تخصصياً — يُفتح موضوع كل يومين</div>
+    <div class="topics-grid" id="topicsGrid"></div>
+  </div>
+
+  <!-- ═══ QUIZ SECTION ═══ -->
+  <div class="section" id="sec-quiz">
+    <div class="section-title">🧠 المسابقة التفاعلية</div>
+    <div class="section-sub">اختبر معلوماتك واحصل على نقاط — المسابقة تنتهي عند انتهاء الوقت</div>
+    <div class="quiz-container" id="quizContainer">
+      <div id="quiz-start-card">
+        <!-- موضوع اختر المسابقة -->
+        <div class="content-block" style="text-align:center;padding:3rem;">
+          <div style="font-size:4rem;margin-bottom:1rem;">🎯</div>
+          <h2 style="margin-bottom:.5rem;font-size:1.6rem;">جاهز للاختبار؟</h2>
+          <p style="color:var(--text-muted);margin-bottom:2rem;line-height:1.8;">
+            كل مسابقة تحتوي على <strong style="color:var(--teal)">10 أسئلة</strong> ومحدودة بـ<strong style="color:var(--gold)">5 دقائق</strong><br>
+            ستحصل على نقاط بناءً على الإجابات الصحيحة والسرعة
+          </p>
+          
+          <div id="next-quiz-countdown" style="margin-bottom:2rem;"></div>
+          
+          <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem;">
+            <div class="stat-box">
+              <div class="sv" style="color:var(--teal)">10</div>
+              <div class="sl">سؤال</div>
+            </div>
+            <div class="stat-box">
+              <div class="sv" style="color:var(--gold)">5:00</div>
+              <div class="sl">دقيقة</div>
+            </div>
+            <div class="stat-box">
+              <div class="sv" style="color:#00C864">+20</div>
+              <div class="sl">نقطة/سؤال</div>
+            </div>
+          </div>
+          
+          <div style="margin-bottom:1.5rem;">
+            <label style="font-size:.9rem;color:var(--text-muted);display:block;margin-bottom:.8rem;">اختر موضوع المسابقة:</label>
+            <select id="quizTopic" style="padding:.8rem 1.5rem;background:var(--card-bg);border:1px solid var(--glass-border);border-radius:10px;color:#fff;font-family:Tajawal,sans-serif;font-size:1rem;width:100%;max-width:400px;outline:none;">
+              <option value="0">💉 أنواع الحقن</option>
+              <option value="1">💓 العلامات الحيوية</option>
+              <option value="all">🎲 مختلط (كل المواضيع)</option>
+            </select>
+          </div>
+          
+          <button class="btn-quiz btn-primary" onclick="startQuiz()" style="width:auto;padding:1rem 3rem;font-size:1.1rem;">ابدأ المسابقة 🚀</button>
+        </div>
+      </div>
+      <div id="quiz-play-area" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- ═══ VITALS SECTION ═══ -->
+  <div class="section" id="sec-vitals">
+    <div class="section-title">💓 العلامات الحيوية</div>
+    <div class="section-sub">شاشة مراقبة تفاعلية — القيم الطبيعية والمرضية</div>
+
+    <div class="vitals-monitor">
+      <div class="vitals-title">📡 شاشة المراقبة الحية</div>
+      <div class="vitals-grid">
+        <div class="vital-box heart">
+          <div class="vital-label">❤️ معدل القلب</div>
+          <div class="vital-value" id="vHR">72</div>
+          <div class="vital-unit">نبضة/دقيقة</div>
+          <div class="vital-range">الطبيعي: 60–100</div>
+          <div class="vital-status normal" id="vHR-status">طبيعي</div>
+        </div>
+        <div class="vital-box bp">
+          <div class="vital-label">🩸 ضغط الدم</div>
+          <div class="vital-value" id="vBP">120/80</div>
+          <div class="vital-unit">mmHg</div>
+          <div class="vital-range">الطبيعي: 120/80</div>
+          <div class="vital-status normal" id="vBP-status">طبيعي</div>
+        </div>
+        <div class="vital-box temp">
+          <div class="vital-label">🌡️ الحرارة</div>
+          <div class="vital-value" id="vTemp">36.8</div>
+          <div class="vital-unit">°C</div>
+          <div class="vital-range">الطبيعي: 36.1–37.2</div>
+          <div class="vital-status normal" id="vTemp-status">طبيعي</div>
+        </div>
+        <div class="vital-box spo2">
+          <div class="vital-label">💨 الأكسجين</div>
+          <div class="vital-value" id="vSPO2">98</div>
+          <div class="vital-unit">% SpO₂</div>
+          <div class="vital-range">الطبيعي: 95–100%</div>
+          <div class="vital-status normal" id="vSPO2-status">طبيعي</div>
+        </div>
+        <div class="vital-box rr">
+          <div class="vital-label">🫁 التنفس</div>
+          <div class="vital-value" id="vRR">16</div>
+          <div class="vital-unit">مرة/دقيقة</div>
+          <div class="vital-range">الطبيعي: 12–20</div>
+          <div class="vital-status normal" id="vRR-status">طبيعي</div>
+        </div>
+      </div>
+      <div class="ecg-canvas-wrap">
+        <label>📊 رسم نبضات القلب (ECG) — مباشر</label>
+        <canvas id="ecgCanvas"></canvas>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2rem;">
+      <button class="btn-quiz btn-primary" onclick="simulatePatient('normal')">✅ مريض طبيعي</button>
+      <button class="btn-quiz btn-secondary" onclick="simulatePatient('hyper')">⬆️ ارتفاع ضغط</button>
+      <button class="btn-quiz btn-secondary" onclick="simulatePatient('tachy')">❤️‍🔥 تسارع قلب</button>
+      <button class="btn-quiz btn-secondary" onclick="simulatePatient('fever')">🌡️ حمى</button>
+      <button class="btn-quiz btn-secondary" onclick="simulatePatient('hypo')">⬇️ انخفاض أكسجين</button>
+    </div>
+
+    <div class="content-block">
+      <h3>📋 جدول القيم الطبيعية للعلامات الحيوية</h3>
+      <div class="types-grid">
+        <div class="type-card">
+          <div class="t-icon">❤️</div>
+          <div class="t-name">معدل القلب</div>
+          <div class="t-desc">60–100 نبضة/دقيقة<br>الرضع: 100–160<br>الأطفال: 70–120</div>
+        </div>
+        <div class="type-card">
+          <div class="t-icon">🩸</div>
+          <div class="t-name">ضغط الدم</div>
+          <div class="t-desc">120/80 مثالي<br>أقل من 130/80 طبيعي<br>130–139 قبل الارتفاع</div>
+        </div>
+        <div class="type-card">
+          <div class="t-icon">🌡️</div>
+          <div class="t-name">درجة الحرارة</div>
+          <div class="t-desc">36.1–37.2°C فم<br>37.3–38°C مرتفع<br>فوق 38°C حمى</div>
+        </div>
+        <div class="type-card">
+          <div class="t-icon">💨</div>
+          <div class="t-name">تشبع الأكسجين</div>
+          <div class="t-desc">95–100% طبيعي<br>91–94% خفيف<br>أقل 90% خطر</div>
+        </div>
+        <div class="type-card">
+          <div class="t-icon">🫁</div>
+          <div class="t-name">معدل التنفس</div>
+          <div class="t-desc">12–20 مرة/دقيقة<br>البالغون الطبيعيون<br>أكثر من 20: تسرع</div>
+        </div>
+        <div class="type-card">
+          <div class="t-icon">🧠</div>
+          <div class="t-name">الوعي (GCS)</div>
+          <div class="t-desc">15: وعي تام<br>9–14: ضعف معتدل<br>أقل 8: حرج</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ LEADERBOARD SECTION ═══ -->
+  <div class="section" id="sec-leaderboard">
+    <div class="section-title">🏆 لوحة المتصدرين</div>
+    <div class="section-sub">تنافس مع الأصدقاء واحصل على أعلى النقاط</div>
+    <div class="leaderboard-wrap" id="lbWrap"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     ADMIN PANEL OVERLAY
+════════════════════════════════════════════════ -->
+<div id="admin-overlay">
+  <div class="admin-shell">
+
+    <!-- Header -->
+    <div class="admin-header">
+      <div class="admin-logo">
+        <div class="shield">🛡️</div>
+        <div>
+          <h1>لوحة تحكم المشرف</h1>
+          <p>Admin Control Panel — أكاديمية التمريض الاحترافية</p>
+        </div>
+      </div>
+      <button class="admin-close" onclick="closeAdmin()">✕</button>
+    </div>
+
+    <!-- Login screen -->
+    <div id="admin-login" style="background:rgba(8,18,35,.95);border:1px solid rgba(255,50,50,.2);border-top:none;border-radius:0 0 20px 20px;">
+      <div class="admin-login-wrap">
+        <div class="shield-big">🔐</div>
+        <h2>دخول المشرف</h2>
+        <p>أدخل رمز المشرف المكوّن من 4 أرقام</p>
+        <div class="admin-pin-wrap" id="pinDisplay">
+          <div class="pin-dot" id="pd0">_</div>
+          <div class="pin-dot" id="pd1">_</div>
+          <div class="pin-dot" id="pd2">_</div>
+          <div class="pin-dot" id="pd3">_</div>
+        </div>
+        <div id="pinError" style="color:#ff5555;font-size:.85rem;min-height:1.2rem;"></div>
+        <div class="numpad">
+          <button class="numkey" onclick="pinKey('1')">1</button>
+          <button class="numkey" onclick="pinKey('2')">2</button>
+          <button class="numkey" onclick="pinKey('3')">3</button>
+          <button class="numkey" onclick="pinKey('4')">4</button>
+          <button class="numkey" onclick="pinKey('5')">5</button>
+          <button class="numkey" onclick="pinKey('6')">6</button>
+          <button class="numkey" onclick="pinKey('7')">7</button>
+          <button class="numkey" onclick="pinKey('8')">8</button>
+          <button class="numkey" onclick="pinKey('9')">9</button>
+          <button class="numkey del" onclick="pinDel()">⌫</button>
+          <button class="numkey" onclick="pinKey('0')">0</button>
+          <button class="numkey enter" onclick="pinEnter()">✓</button>
+        </div>
+        <div style="font-size:.75rem;color:rgba(255,255,255,.25);text-align:center;margin-top:.5rem;">
+          الرمز الافتراضي: 1234 &nbsp;|&nbsp; يمكن تغييره من داخل اللوحة
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin content (shown after login) -->
+    <div id="admin-content" style="display:none;">
+      <!-- Tabs -->
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="adminTab('leaderboard')">🏆 المتصدرون</button>
+        <button class="admin-tab" onclick="adminTab('players')">👥 المستخدمون</button>
+        <button class="admin-tab" onclick="adminTab('topics')">📚 المواضيع</button>
+        <button class="admin-tab" onclick="adminTab('settings')">⚙️ الإعدادات</button>
+        <button class="admin-tab" onclick="adminTab('log')">📋 السجل</button>
+      </div>
+
+      <div class="admin-body">
+
+        <!-- ── LEADERBOARD PANEL ── -->
+        <div class="admin-panel active" id="ap-leaderboard">
+          <div class="admin-section-title">🏆 إدارة لوحة المتصدرين</div>
+
+          <div class="admin-stat-row" id="adminStats"></div>
+
+          <!-- Add player -->
+          <div style="background:rgba(0,180,160,.06);border:1px solid rgba(0,180,160,.15);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;">
+            <div style="font-size:.9rem;font-weight:700;color:var(--teal);margin-bottom:1rem;">➕ إضافة مستخدم أو تعديل نقاط</div>
+            <div class="admin-grid">
+              <div>
+                <label style="font-size:.8rem;color:rgba(255,255,255,.5);display:block;margin-bottom:.4rem;">اسم المستخدم</label>
+                <input class="admin-input" id="addPlayerName" placeholder="اكتب الاسم...">
+              </div>
+              <div>
+                <label style="font-size:.8rem;color:rgba(255,255,255,.5);display:block;margin-bottom:.4rem;">النقاط</label>
+                <input class="admin-input" id="addPlayerScore" type="number" placeholder="0" min="0">
+              </div>
+            </div>
+            <div style="margin-bottom:1rem;">
+              <label style="font-size:.8rem;color:rgba(255,255,255,.5);display:block;margin-bottom:.4rem;">الشارات (اختياري — انقر لاختيار)</label>
+              <div class="badge-selector" id="badgeSelector">
+                <span class="badge-opt" onclick="toggleBadge(this,'🥇')">🥇</span>
+                <span class="badge-opt" onclick="toggleBadge(this,'🥈')">🥈</span>
+                <span class="badge-opt" onclick="toggleBadge(this,'🥉')">🥉</span>
+                <span class="badge-opt" onclick="toggleBadge(this,'🎖️')">🎖️</span>
+                <span class="badge-opt" onclick="toggleBadge(this,'⭐')">⭐</span>
+                <span class="badge-opt" onclick="toggleBadge(this,'🏅')">🏅</span>
+                <span class="badge-opt" onclick="toggleBadge(this,'💎')">💎</span>
+                <span class="badge-opt" onclick="toggleBadge(this,'🔥')">🔥</span>
+                <span class="badge-opt" onclick="toggleBadge(this,'👑')">👑</span>
+                <span class="badge-opt" onclick="toggleBadge(this,'💉')">💉</span>
+                <span class="badge-opt" onclick="toggleBadge(this,'🏥')">🏥</span>
+                <span class="badge-opt" onclick="toggleBadge(this,'✅')">✅</span>
+              </div>
+            </div>
+            <button class="abtn abtn-success" onclick="adminAddPlayer()">➕ إضافة / تحديث</button>
+          </div>
+
+          <!-- Leaderboard table -->
+          <div style="overflow-x:auto;">
+            <table class="admin-table" id="adminLbTable"></table>
+          </div>
+        </div>
+
+        <!-- ── PLAYERS PANEL ── -->
+        <div class="admin-panel" id="ap-players">
+          <div class="admin-section-title">👥 إدارة المستخدمين</div>
+
+          <div style="display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+            <input class="admin-input" id="playerSearch" placeholder="🔍 ابحث عن مستخدم..." oninput="renderAdminPlayers()" style="max-width:300px;">
+            <button class="abtn abtn-danger" onclick="adminClearAll()">🗑️ مسح كل البيانات</button>
+            <button class="abtn abtn-gold" onclick="adminResetScores()">🔄 إعادة تصفير النقاط</button>
+          </div>
+
+          <div id="adminPlayersTable"></div>
+        </div>
+
+        <!-- ── TOPICS PANEL ── -->
+        <div class="admin-panel" id="ap-topics">
+          <div class="admin-section-title">📚 إدارة المواضيع وإعدادات الفتح</div>
+
+          <div style="background:rgba(244,162,97,.06);border:1px solid rgba(244,162,97,.2);border-radius:12px;padding:1.2rem;margin-bottom:1.5rem;font-size:.9rem;color:rgba(255,255,255,.6);line-height:1.8;">
+            ⚙️ يمكنك فتح أي موضوع يدوياً بغض النظر عن الجدول الزمني، أو إعادة قفله.
+          </div>
+
+          <div style="display:flex;gap:1rem;margin-bottom:1rem;flex-wrap:wrap;">
+            <button class="abtn abtn-success" onclick="adminUnlockAll()">🔓 فتح جميع المواضيع</button>
+            <button class="abtn abtn-danger" onclick="adminLockAll()">🔒 قفل جميع المواضيع</button>
+            <button class="abtn abtn-info" onclick="adminResetUnlock()">🔄 إعادة الجدول الطبيعي</button>
+          </div>
+
+          <div id="adminTopicsTable" style="overflow-x:auto;"></div>
+        </div>
+
+        <!-- ── SETTINGS PANEL ── -->
+        <div class="admin-panel" id="ap-settings">
+          <div class="admin-section-title">⚙️ الإعدادات العامة</div>
+
+          <!-- Change PIN -->
+          <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;">
+            <div style="font-size:.95rem;font-weight:700;margin-bottom:1rem;">🔐 تغيير رمز المشرف</div>
+            <div class="admin-grid">
+              <div>
+                <label style="font-size:.8rem;color:rgba(255,255,255,.4);display:block;margin-bottom:.4rem;">الرمز الجديد (4 أرقام)</label>
+                <input class="admin-input" id="newPin" type="number" placeholder="أدخل 4 أرقام" maxlength="4">
+              </div>
+              <div>
+                <label style="font-size:.8rem;color:rgba(255,255,255,.4);display:block;margin-bottom:.4rem;">تأكيد الرمز</label>
+                <input class="admin-input" id="confirmPin" type="number" placeholder="أعد الإدخال">
+              </div>
+            </div>
+            <button class="abtn abtn-primary" onclick="changePin()">💾 حفظ الرمز الجديد</button>
+          </div>
+
+          <!-- Quiz settings -->
+          <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;">
+            <div style="font-size:.95rem;font-weight:700;margin-bottom:1rem;">🧠 إعدادات المسابقة</div>
+            <div class="admin-grid">
+              <div>
+                <label style="font-size:.8rem;color:rgba(255,255,255,.4);display:block;margin-bottom:.4rem;">مدة المسابقة (ثانية)</label>
+                <input class="admin-input" id="quizDuration" type="number" value="300" min="60" max="3600">
+              </div>
+              <div>
+                <label style="font-size:.8rem;color:rgba(255,255,255,.4);display:block;margin-bottom:.4rem;">نقاط السؤال الصحيح</label>
+                <input class="admin-input" id="quizPoints" type="number" value="20" min="5">
+              </div>
+            </div>
+            <button class="abtn abtn-success" onclick="saveQuizSettings()">💾 حفظ الإعدادات</button>
+          </div>
+
+          <!-- System -->
+          <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:1.5rem;">
+            <div style="font-size:.95rem;font-weight:700;margin-bottom:1rem;">🖥️ معلومات النظام</div>
+            <div id="sysInfo" style="font-size:.85rem;color:rgba(255,255,255,.5);line-height:2;"></div>
+          </div>
+        </div>
+
+        <!-- ── LOG PANEL ── -->
+        <div class="admin-panel" id="ap-log">
+          <div class="admin-section-title">📋 سجل الأنشطة</div>
+          <div style="display:flex;gap:1rem;margin-bottom:1rem;">
+            <button class="abtn abtn-danger" onclick="clearLog()">🗑️ مسح السجل</button>
+          </div>
+          <div class="admin-log" id="adminLogBox">
+            <div style="color:rgba(255,255,255,.3);text-align:center;padding:2rem;">لا توجد أنشطة مسجلة</div>
+          </div>
+        </div>
+
+      </div><!-- /admin-body -->
+    </div><!-- /admin-content -->
+  </div><!-- /admin-shell -->
+</div><!-- /admin-overlay -->
+
+<!-- ═══ TOPIC DETAIL ═══ -->
+<div id="topic-detail"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-icon" id="modalIcon">🔒</div>
+    <div class="modal-title" id="modalTitle">الموضوع مقفل</div>
+    <div class="modal-text" id="modalText">هذا الموضوع لم يُفتح بعد</div>
+    <div class="modal-actions">
+      <button class="modal-btn primary" onclick="closeModal()">حسناً</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">🎉 رسالة</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+
+const TOPICS = [
+  // ─── موضوع 1: أنواع الحقن (مفتوح دائماً) ───
+  {
+    id:0, icon:'💉', title:'أنواع الحقن الطبية', category:'مهارات سريرية',
+    desc:'الحقن تحت الجلد، العضل، الوريد، والرهبة الجلدية — أماكن الحقن والجرعات',
+    tags:['حقن','مهارة أساسية','سريري'],
+    content:{
+      intro:'الحقن من أكثر الإجراءات شيوعاً في التمريض. يجب على الممرض/ة معرفة أنواعها وتقنياتها بدقة.',
+      facts:[
+        {val:'4', lbl:'أنواع رئيسية للحقن'},
+        {val:'90°', lbl:'زاوية حقن العضل'},
+        {val:'45°', lbl:'زاوية تحت الجلد'},
+        {val:'15°', lbl:'زاوية داخل الجلد'}
+      ],
+      types:[
+        {icon:'💉',name:'تحت الجلد SC',desc:'زاوية 45° — الأنسولين والهيبارين — إبرة 25G'},
+        {icon:'💪',name:'داخل العضل IM',desc:'زاوية 90° — المضادات الحيوية — الدلتويد والظهراني'},
+        {icon:'🩸',name:'داخل الوريد IV',desc:'مباشرة للوريد — جرعات سريعة ومحاليل'},
+        {icon:'🔬',name:'داخل الجلد ID',desc:'زاوية 15° — اختبارات الحساسية والـ TST'},
+        {icon:'🦴',name:'داخل العظم IO',desc:'طوارئ فقط — جوف العظم عند انهيار الأوردة'},
+        {icon:'🧴',name:'تحت الجافية IT',desc:'إبرة في السائل الشوكي — المخدر الشوكي'}
+      ],
+      steps:[
+        'اغسل يديك لمدة 20 ثانية بالماء والصابون أو المطهر',
+        'تحقق من هوية المريض (الاسم وتاريخ الميلاد)',
+        'اقرأ الدواء: الاسم — الجرعة — المريض — الوقت — طريقة الإعطاء',
+        'اختر الإبرة المناسبة حسب نوع الحقن والمريض',
+        'نظف موقع الحقن بالكحول 70% بشكل دائري من الداخل للخارج',
+        'انتظر 30 ثانية لتبخر الكحول',
+        'أدخل الإبرة بالزاوية الصحيحة بحركة واثقة وسريعة',
+        'اسحب المكبس قليلاً للتأكد من عدم الوقوع في وعاء دموي (IM فقط)',
+        'حقن الدواء ببطء ثابت',
+        'اسحب الإبرة بنفس زاوية الدخول واضغط بلطف',
+        'تخلص من الإبرة فوراً في الحاوية الحادة المخصصة',
+        'وثق الإجراء: الوقت، الجرعة، الموقع، استجابة المريض'
+      ]
+    }
+  },
+  // ─── موضوع 2: العلامات الحيوية ───
+  {
+    id:1, icon:'💓', title:'العلامات الحيوية', category:'تقييم المريض',
+    desc:'قياس ومراقبة درجة الحرارة، النبض، التنفس، وضغط الدم — معيار التقييم السريري',
+    tags:['تقييم','مراقبة','أساسيات'],
+    content:{
+      intro:'العلامات الحيوية هي المؤشرات الأساسية لصحة الجسم. رصدها بدقة يكشف التغيرات المبكرة ويساعد في إنقاذ الأرواح.',
+      facts:[
+        {val:'5', lbl:'علامات حيوية رئيسية'},
+        {val:'37°C', lbl:'درجة الحرارة الطبيعية'},
+        {val:'72', lbl:'معدل النبض الطبيعي'},
+        {val:'120/80', lbl:'ضغط الدم المثالي'}
+      ],
+      types:[
+        {icon:'❤️',name:'معدل القلب',desc:'60–100 نبضة/دقيقة — مؤشر وظيفة القلب'},
+        {icon:'🩸',name:'ضغط الدم',desc:'120/80 مثالي — انقباضي/انبساطي'},
+        {icon:'🌡️',name:'درجة الحرارة',desc:'36.1–37.2°C — فم/إبط/مستقيم'},
+        {icon:'🫁',name:'معدل التنفس',desc:'12–20 مرة/دقيقة — عمق وإيقاع'},
+        {icon:'💨',name:'تشبع الأكسجين',desc:'95–100% — مقياس النبض (Pulse Oximeter)'},
+        {icon:'😣',name:'الألم',desc:'مقياس 0–10 — العلامة الحيوية الخامسة'}
+      ],
+      steps:[
+        'ادخل للغرفة واشرح للمريض ما ستفعله',
+        'اطلب من المريض الراحة 5 دقائق قبل القياس',
+        'قس الحرارة: فم أو إبط أو أذن أو مستقيم',
+        'قس النبض: ضع 2–3 أصابع على الرسغ (Radial) لمدة دقيقة كاملة',
+        'قس التنفس خلسةً (المريض لا يتنفس طبيعياً إن انتبه): عدّ لمدة 30 ثانية × 2',
+        'ضع الكفة بشكل صحيح على الذراع لقياس الضغط',
+        'ضع المقياس على إصبع المريض لقياس الأكسجين',
+        'قيّم الألم بمقياس VAS أو Wong-Baker',
+        'وثق جميع القراءات فوراً في ملف المريض',
+        'بلّغ الطبيب فوراً عن أي قيم خارج النطاق الطبيعي'
+      ]
+    }
+  },
+  // ─── الموضوعات 3–50 ───
+  {id:2,icon:'🧤',title:'إجراءات العقامة والتعقيم',category:'سلامة المريض',desc:'تقنيات العقامة الجراحية وتعقيم الأدوات والمناطق المعقمة',tags:['عقامة','تعقيم','سلامة'],content:null},
+  {id:3,icon:'🩺',title:'التقييم التمريضي الشامل',category:'تقييم المريض',desc:'الفحص الجسماني من الرأس للقدمين وتقييم الأجهزة الحيوية',tags:['تقييم','فحص','شامل'],content:null},
+  {id:4,icon:'💊',title:'إدارة الأدوية بأمان',category:'الدوائية',desc:'قاعدة الـ10 صحيحات وأمان الدواء ومنع الأخطاء الدوائية',tags:['دواء','أمان','10 صحيحات'],content:null},
+  {id:5,icon:'🩹',title:'تغيير الضمادات وتقييم الجروح',category:'جروح وضمادات',desc:'أنواع الضمادات ومراحل التئام الجروح والتقييم الدوري',tags:['جروح','ضمادات','التئام'],content:null},
+  {id:6,icon:'🫀',title:'مراقبة الدورة الدموية',category:'القلب والأوعية',desc:'مراقبة نظم القلب وتفسير إشارات ECG الأساسية',tags:['قلب','ECG','دورة دموية'],content:null},
+  {id:7,icon:'🧠',title:'تقييم الوعي والجهاز العصبي',category:'العصبية',desc:'مقياس GCS وتقييم الوعي والردود العصبية',tags:['عصبي','GCS','وعي'],content:null},
+  {id:8,icon:'🫁',title:'العناية التنفسية',category:'الجهاز التنفسي',desc:'شفط الإفرازات ورعاية القصبة والتنفس الاصطناعي',tags:['تنفس','قصبة','شفط'],content:null},
+  {id:9,icon:'🍽️',title:'التغذية السريرية للمرضى',category:'التغذية',desc:'التغذية الأنبوبية والوريدية وحساب الاحتياج الغذائي',tags:['تغذية','أنبوب','وريدي'],content:null},
+  {id:10,icon:'💧',title:'ضبط توازن السوائل والكهارل',category:'السوائل',desc:'حساب الدخل والخرج ومتابعة توازن السوائل والكهارل',tags:['سوائل','كهارل','توازن'],content:null},
+  {id:11,icon:'🧪',title:'سحب العينات المخبرية',category:'المختبر',desc:'سحب الدم ومسحات الحلق والبول والبراز للفحص المخبري',tags:['مختبر','عينات','دم'],content:null},
+  {id:12,icon:'🚨',title:'الإسعافات الأولية والطوارئ',category:'الطوارئ',desc:'الإنعاش القلبي الرئوي CPR وإدارة الحالات الطارئة',tags:['طوارئ','CPR','إسعافات'],content:null},
+  {id:13,icon:'🛏️',title:'الوقاية من قرح الفراش',category:'جلد وجروح',desc:'تقييم مقياس Braden وبروتوكول تقليب المريض كل ساعتين',tags:['قرح','فراش','وقاية'],content:null},
+  {id:14,icon:'🚶',title:'السلامة والوقاية من السقوط',category:'سلامة المريض',desc:'تقييم خطر السقوط بمقياس Morse وبروتوكولات الحماية',tags:['سقوط','سلامة','Morse'],content:null},
+  {id:15,icon:'🎭',title:'الدعم النفسي والتواصل العلاجي',category:'الصحة النفسية',desc:'مهارات الاستماع الفعال والتواصل العلاجي ودعم المريض',tags:['نفسي','تواصل','دعم'],content:null},
+  {id:16,icon:'🧴',title:'العناية بالجلد والنظافة الشخصية',category:'الراحة والعناية',desc:'الحمام السريري وعناية الفم والعيون والمنطقة التناسلية',tags:['جلد','نظافة','عناية'],content:null},
+  {id:17,icon:'🔄',title:'إدارة قسطرة الوريد الطرفية',category:'مهارات وريدية',desc:'إدراج وصيانة وتعويض القسطرة الوريدية الطرفية',tags:['قسطرة','وريد','كانيولا'],content:null},
+  {id:18,icon:'💛',title:'تصريف المثانة — القسطرة البولية',category:'المسالك البولية',desc:'إدراج القسطرة البولية وصيانتها ومنع العدوى',tags:['بولية','قسطرة','مثانة'],content:null},
+  {id:19,icon:'🌿',title:'العناية بالمريض المزمن',category:'الأمراض المزمنة',desc:'إدارة السكري وارتفاع الضغط وأمراض القلب المزمنة',tags:['مزمن','سكري','ضغط'],content:null},
+  {id:20,icon:'👶',title:'تمريض الأطفال وحديثي الولادة',category:'تمريض الأطفال',desc:'الجرعات الدوائية وتقييم الطفل ومراقبة نمو الرضيع',tags:['أطفال','نوناتال','رضيع'],content:null},
+  {id:21,icon:'🤰',title:'تمريض الأمومة والولادة',category:'الولادة',desc:'مراقبة المخاض والولادة والعناية بعد الوضع',tags:['ولادة','أمومة','مخاض'],content:null},
+  {id:22,icon:'🧓',title:'تمريض المسنين (الجيريارتيك)',category:'كبار السن',desc:'تقييم الهشاشة وإدارة الأمراض المتعددة والسقوط',tags:['مسنون','جيرياتريك','هشاشة'],content:null},
+  {id:23,icon:'🔬',title:'الأمراض المعدية والعزل',category:'مكافحة العدوى',desc:'بروتوكولات العزل وترتيبات الاحتياط والـ PPE',tags:['معدي','عزل','PPE'],content:null},
+  {id:24,icon:'⚗️',title:'التخدير والعناية حول الجراحة',category:'الجراحة',desc:'تقييم ما قبل العملية ومراقبة أثناءها والتعافي بعدها',tags:['جراحة','تخدير','عملية'],content:null},
+  {id:25,icon:'🌙',title:'تمريض وحدة العناية المركزة ICU',category:'العناية المركزة',desc:'تشغيل الأجهزة الحيوية ومراقبة المريض الحرج 24 ساعة',tags:['ICU','عناية مركزة','حرج'],content:null},
+  {id:26,icon:'🚑',title:'تمريض غرفة الطوارئ والإسعاف',category:'الطوارئ',desc:'الفرز (Triage) وإدارة الحالات الطارئة وبروتوكول ABCDE',tags:['طوارئ','فرز','ABCDE'],content:null},
+  {id:27,icon:'📋',title:'التوثيق والسجلات الطبية',category:'الإدارة',desc:'كتابة التقارير التمريضية وتوثيق التدخلات بدقة قانونية',tags:['توثيق','سجلات','قانوني'],content:null},
+  {id:28,icon:'💉',title:'نقل الدم وتفاعلاته',category:'الدم',desc:'إجراءات نقل الدم ومراقبة التفاعلات الانتقالية',tags:['دم','نقل','تفاعلات'],content:null},
+  {id:29,icon:'🔩',title:'إدارة الجبائر والشرائط والجبس',category:'العظام والمفاصل',desc:'تطبيق الجبائر وتقييم الحالة العصبية الوعائية',tags:['جبيرة','جبس','عظام'],content:null},
+  {id:30,icon:'🧬',title:'تمريض السرطان والأورام',category:'الأورام',desc:'العناية بمريض الكيماوي والإشعاع وإدارة الآثار الجانبية',tags:['سرطان','كيماوي','أورام'],content:null},
+  {id:31,icon:'🧘',title:'تقنيات تخفيف الألم غير الدوائية',category:'الراحة',desc:'التدليك وتقنيات الاسترخاء والتشتيت وإدارة الألم',tags:['ألم','تدليك','راحة'],content:null},
+  {id:32,icon:'🏃',title:'إعادة التأهيل التمريضي',category:'التأهيل',desc:'تمارين الحركة وتقنيات المشي والتعافي الوظيفي',tags:['تأهيل','حركة','وظيفي'],content:null},
+  {id:33,icon:'😮‍💨',title:'إدارة الدعم التنفسي والأكسجين',category:'التنفس',desc:'طرق توصيل الأكسجين — الكانيولة، القناع، الخيمة',tags:['أكسجين','تنفس','قناع'],content:null},
+  {id:34,icon:'💊',title:'الحسابات الدوائية والجرعات',category:'الدوائية',desc:'حساب الجرعة والتركيز ومعدل التقطير وقانون الجرعات',tags:['جرعة','حساب','دواء'],content:null},
+  {id:35,icon:'🍼',title:'العناية بالنوناتال — المولود الحديث',category:'تمريض الأطفال',desc:'حضانات النوناتال وتنفس الرضيع ومراقبة السكر والحرارة',tags:['نوناتال','مولود','حضانة'],content:null},
+  {id:36,icon:'🫂',title:'رعاية المحتضرين والرعاية التلطيفية',category:'الرعاية التلطيفية',desc:'دعم المريض وأسرته في مراحل الاحتضار والرعاية النهائية',tags:['تلطيفية','احتضار','دعم'],content:null},
+  {id:37,icon:'🔐',title:'أخلاقيات التمريض والقانون',category:'الأخلاقيات',desc:'الموافقة المستنيرة والسرية والمبادئ الأخلاقية الأربعة',tags:['أخلاق','قانون','موافقة'],content:null},
+  {id:38,icon:'🌍',title:'التمريض عبر الثقافات',category:'التمريض الثقافي',desc:'الكفاءة الثقافية والرعاية المتعاطفة للمرضى من خلفيات متعددة',tags:['ثقافي','تنوع','كفاءة'],content:null},
+  {id:39,icon:'📊',title:'مخططات العلاج والخطة التمريضية',category:'التخطيط',desc:'صياغة تشخيص تمريضي وخطة رعاية NANDA/NIC/NOC',tags:['تخطيط','NANDA','خطة'],content:null},
+  {id:40,icon:'🧪',title:'تفسير نتائج الفحوصات المخبرية',category:'المختبر',desc:'قراءة CBC وتحليل البول والكيمياء الحيوية وما تعنيه',tags:['مختبر','CBC','تفسير'],content:null},
+  {id:41,icon:'🏥',title:'إدارة الكوارث والطوارئ الجماعية',category:'الطوارئ',desc:'بروتوكولات START وإدارة الضحايا الجماعيين',tags:['كارثة','START','جماعي'],content:null},
+  {id:42,icon:'💉',title:'اللقاحات والتطعيم',category:'الوقاية',desc:'جدول التطعيم وتقنيات إعطاء اللقاح وإدارة الآثار الجانبية',tags:['لقاح','تطعيم','وقاية'],content:null},
+  {id:43,icon:'🩻',title:'تمريض الأشعة والإجراءات التشخيصية',category:'التشخيص',desc:'تحضير المريض للإجراءات التشخيصية كالأشعة والمنظار',tags:['أشعة','تشخيص','منظار'],content:null},
+  {id:44,icon:'🧴',title:'إدارة الأنابيب والتصريف',category:'الأنابيب',desc:'رعاية أنبوب NGT والتصريف الصدري وأنبوب القصبة',tags:['أنبوب','تصريف','NGT'],content:null},
+  {id:45,icon:'🏅',title:'تثقيف المريض وتعليمه',category:'التثقيف الصحي',desc:'مبادئ تعليم المريض وأسلوب الحوار الدافعي',tags:['تثقيف','تعليم','مريض'],content:null},
+  {id:46,icon:'🧊',title:'إدارة الحرارة المرتفعة والمنخفضة',category:'الحرارة',desc:'علاج الحمى وضربة الشمس وانخفاض الحرارة الشديد',tags:['حمى','حرارة','ضربة شمس'],content:null},
+  {id:47,icon:'👁️',title:'العناية بالعيون والأذنين والأنف',category:'تخصصية',desc:'قطرات العين وتنظيف الأذن والرعاية الخاصة بالحواس',tags:['عين','أذن','أنف'],content:null},
+  {id:48,icon:'🔬',title:'تمريض الصحة النفسية',category:'الصحة النفسية',desc:'تقييم الحالة النفسية وإدارة الأزمات والدعم العلاجي',tags:['نفسي','أزمة','علاجي'],content:null},
+  {id:49,icon:'🏆',title:'قيادة الفريق التمريضي والإدارة',category:'القيادة',desc:'إدارة الفريق وتوزيع العمل وحل النزاعات في بيئة العمل',tags:['قيادة','فريق','إدارة'],content:null}
+];
+
+// ═══════════════════════════════════════════════
+// QUIZ QUESTIONS
+// ═══════════════════════════════════════════════
+const QUIZ_QUESTIONS = [
+  // حقن
+  {topic:0,q:'ما الزاوية الصحيحة لحقن الأنسولين تحت الجلد؟',opts:['15°','30°','45°','90°'],ans:2,exp:'حقن تحت الجلد يُعطى بزاوية 45° للبالغين أو 90° للأشخاص ذوي الوزن الزائد.'},
+  {topic:0,q:'ما الموقع المثالي لحقن العضل IM عند البالغين؟',opts:['الذراع العلوي','عضلة الرسغ','عضلة الفخذ الجانبية أو الدلتويد','منطقة البطن'],ans:2,exp:'الفخذ الجانبية أو الدلتويد هي المواقع المفضلة للحقن العضلي.'},
+  {topic:0,q:'ما حجم الإبرة المستخدمة لاختبار الحساسية الجلدي (ID)؟',opts:['18G','21G','25G','27G'],ans:3,exp:'اختبار داخل الجلد يستخدم إبرة 27G بحجم صغير جداً.'},
+  {topic:0,q:'قبل إعطاء حقنة IM، ماذا يجب على الممرض فعله بعد إدخال الإبرة؟',opts:['حقن الدواء مباشرة','سحب المكبس للتأكد من عدم الوقوع في وعاء','الانتظار دقيقة','سحب الإبرة وإعادتها'],ans:1,exp:'السحب السلبي (Aspiration) ضروري لحقن العضل للتأكد من عدم الوقوع داخل وعاء دموي.'},
+  {topic:0,q:'ما الطريقة الصحيحة للتخلص من الإبر المستعملة؟',opts:['في سلة المهملات العادية','في حاوية حادة خاصة','إعادة تغطيتها وتركها','في المجلى'],ans:1,exp:'الإبر تُلقى فوراً في الحاوية الحادة (Sharps Container) لحماية العاملين.'},
+  // علامات حيوية
+  {topic:1,q:'ما النطاق الطبيعي لمعدل ضربات القلب عند البالغين؟',opts:['40–60','60–100','100–120','120–160'],ans:1,exp:'المعدل الطبيعي 60–100 نبضة/دقيقة. أقل من 60 بطء، أكثر من 100 تسرع.'},
+  {topic:1,q:'ما القيمة الطبيعية لتشبع الأكسجين SpO₂؟',opts:['80–85%','85–90%','90–94%','95–100%'],ans:3,exp:'SpO₂ الطبيعي 95–100%. أقل من 90% يستدعي التدخل الفوري.'},
+  {topic:1,q:'ما معدل التنفس الطبيعي للبالغ؟',opts:['8–12','12–20','20–30','30–40'],ans:1,exp:'معدل التنفس الطبيعي 12–20 مرة/دقيقة. أكثر من 20 يُسمى Tachypnea.'},
+  {topic:1,q:'ما درجة الحرارة التي تُعتبر حمى عند البالغ؟',opts:['37.2°C','37.5°C','فوق 38°C','فوق 39°C'],ans:2,exp:'الحمى تُعرَّف بارتفاع الحرارة فوق 38°C (100.4°F).'},
+  {topic:1,q:'ما ضغط الدم المثالي للبالغ الصحي؟',opts:['100/60','120/80','130/90','140/90'],ans:1,exp:'ضغط الدم المثالي 120/80 mmHg. 130–139/80–89 يُعتبر قبل الارتفاع.'},
+  // عام
+  {topic:'all',q:'ما المبدأ الأساسي في إعطاء الأدوية بأمان؟',opts:['3 صحيحات','5 صحيحات','7 صحيحات','10 صحيحات'],ans:3,exp:'قاعدة الـ10 صحيحات: المريض، الدواء، الجرعة، الوقت، الطريق، التوثيق، الحق في الرفض، التقييم، التعليم، والانتهاء.'},
+  {topic:'all',q:'ما مقياس تقييم خطر قرح الضغط؟',opts:['Morse Scale','Braden Scale','Glasgow Scale','Norton Scale'],ans:1,exp:'مقياس Braden يقيم خطر قرحة الضغط من خلال 6 معايير. درجة أقل من 18 تعني خطراً مرتفعاً.'},
+  {topic:'all',q:'ما مقياس تقييم خطر السقوط؟',opts:['Braden Scale','Morse Fall Scale','Glasgow Coma Scale','APGAR Score'],ans:1,exp:'مقياس Morse يقيم خطر السقوط. 45 درجة فأكثر = خطر مرتفع يستلزم احتياطات فورية.'},
+  {topic:'all',q:'ما معنى اختصار CPR؟',opts:['مراقبة المريض المزمن','الإنعاش القلبي الرئوي','العناية التنفسية','رعاية المريض الحرج'],ans:1,exp:'CPR = Cardiopulmonary Resuscitation — الإنعاش القلبي الرئوي يُستخدم عند توقف القلب والتنفس.'},
+  {topic:'all',q:'ما الخطوة الأولى عند دخول غرفة مريض معزول؟',opts:['ارتداء القفازات فقط','ارتداء كامل معدات الوقاية PPE','غسل اليدين فقط','دخول مباشر'],ans:1,exp:'ارتداء معدات الوقاية الشخصية (PPE) كاملةً قبل دخول غرف العزل أمر إلزامي لحماية المريض والعامل.'}
+];
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let STATE = {
+  player: '',
+  score: 0,
+  completedTopics: [],
+  startDate: null,
+  quizzes: [],
+  leaderboard: []
+};
+
+function loadState() {
+  const s = localStorage.getItem('nursingAcademyState');
+  if(s) STATE = JSON.parse(s);
+}
+function saveState() {
+  localStorage.setItem('nursingAcademyState', JSON.stringify(STATE));
+}
+
+// ═══════════════════════════════════════════════
+// ENTRY
+// ═══════════════════════════════════════════════
+function enterApp() {
+  const name = document.getElementById('playerName').value.trim();
+  if(!name) { showToast('⚠️ أدخل اسمك أولاً'); return; }
+  loadState();
+  STATE.player = name;
+  if(!STATE.startDate) STATE.startDate = Date.now();
+  // Add to leaderboard if not there
+  if(!STATE.leaderboard.find(l=>l.name===name)) {
+    STATE.leaderboard.push({name, score:0, badges:[]});
+  }
+  saveState();
+  document.getElementById('entry-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  updateTopBar();
+  renderTopics();
+  renderLeaderboard();
+  startVitalsAnimation();
+  startECG();
+}
+
+function updateTopBar() {
+  const me = STATE.leaderboard.find(l=>l.name===STATE.player) || {score:0};
+  document.getElementById('topName').textContent = STATE.player;
+  document.getElementById('topAvatar').textContent = STATE.player.charAt(0);
+  document.getElementById('topScore').textContent = `⭐ ${me.score} نقطة`;
+}
+
+// ═══════════════════════════════════════════════
+// TOPIC UNLOCK LOGIC
+// ═══════════════════════════════════════════════
+function isUnlocked(topicId) {
+  if(topicId === 0 || topicId === 1) return true; // first two always open
+  const daysSinceStart = Math.floor((Date.now() - STATE.startDate) / (1000*60*60*24));
+  const requiredDays = (topicId - 1) * 2; // every 2 days
+  return daysSinceStart >= requiredDays;
+}
+
+function getUnlockDate(topicId) {
+  const d = new Date(STATE.startDate + (topicId-1)*2*24*60*60*1000);
+  return d.toLocaleDateString('ar-SA', {year:'numeric',month:'long',day:'numeric'});
+}
+
+function getDaysUntilUnlock(topicId) {
+  const targetTime = STATE.startDate + (topicId-1)*2*24*60*60*1000;
+  return Math.max(0, Math.ceil((targetTime - Date.now()) / (1000*60*60*24)));
+}
+
+// ═══════════════════════════════════════════════
+// RENDER TOPICS
+// ═══════════════════════════════════════════════
+function renderTopics() {
+  const grid = document.getElementById('topicsGrid');
+  grid.innerHTML = '';
+  TOPICS.forEach((t, i) => {
+    const unlocked = isUnlocked(i);
+    const done = STATE.completedTopics.includes(i);
+    const card = document.createElement('div');
+    card.className = 'topic-card' + (unlocked ? '' : ' locked');
+
+    let lockHtml = '';
+    if(!unlocked) {
+      const days = getDaysUntilUnlock(i);
+      lockHtml = `<div class="lock-info">🔒 بعد ${days} يوم</div>`;
+    }
+    let doneHtml = done ? '<div class="lock-info" style="background:rgba(0,180,160,.2);color:var(--teal);border-color:var(--teal);">✅ مكتمل</div>' : '';
+
+    card.innerHTML = `
+      ${lockHtml}${doneHtml}
+      <div class="topic-header">
+        <div class="topic-icon">${t.icon}</div>
+        <div>
+          <div class="topic-num">موضوع ${String(i+1).padStart(2,'0')} • ${t.category}</div>
+          <div class="topic-title">${t.title}</div>
+        </div>
+      </div>
+      <div class="topic-desc">${t.desc}</div>
+      <div class="topic-meta">${t.tags.map(tag=>`<span class="tag">${tag}</span>`).join('')}</div>
+    `;
+    card.onclick = () => openTopic(i, unlocked);
+    grid.appendChild(card);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// OPEN TOPIC
+// ═══════════════════════════════════════════════
+function openTopic(id, unlocked) {
+  if(!unlocked) {
+    const days = getDaysUntilUnlock(id);
+    showModal('🔒','الموضوع مقفل',`سيُفتح هذا الموضوع بعد <strong style="color:var(--gold)">${days} يوم</strong><br>في تاريخ: ${getUnlockDate(id)}`);
+    return;
+  }
+  const t = TOPICS[id];
+  const detail = document.getElementById('topic-detail');
+  detail.style.display='block';
+
+  if(!t.content) {
+    detail.innerHTML = buildPlaceholderDetail(t, id);
+  } else {
+    detail.innerHTML = buildFullDetail(t, id);
+  }
+  detail.scrollTop=0;
+
+  // Mark as visited
+  if(!STATE.completedTopics.includes(id)) {
+    STATE.completedTopics.push(id);
+    addScore(10);
+    saveState();
+    renderTopics();
+    showToast(`🎉 +10 نقاط — أكملت موضوع: ${t.title}`);
+  }
+}
+
+function buildFullDetail(t, id) {
+  const c = t.content;
+  const factsHTML = c.facts.map(f=>`<div class="info-box"><div class="val">${f.val}</div><div class="lbl">${f.lbl}</div></div>`).join('');
+  const typesHTML = c.types.map(tp=>`<div class="type-card"><div class="t-icon">${tp.icon}</div><div class="t-name">${tp.name}</div><div class="t-desc">${tp.desc}</div></div>`).join('');
+  const stepsHTML = c.steps.map((s,i)=>`<li class="step-list"><div class="step-num">${i+1}</div><div class="step-text">${s}</div></li>`).join('');
+
+  return `
+    <div class="detail-header">
+      <button class="detail-back" onclick="closeTopic()">✕ رجوع</button>
+      <div class="detail-icon">${t.icon}</div>
+      <div class="detail-title">${t.title}</div>
+      <div class="detail-subtitle">${t.category}</div>
+    </div>
+    <div class="detail-body">
+      <div class="info-grid">${factsHTML}</div>
+      <div class="content-block">
+        <h3>📖 مقدمة</h3>
+        <p>${c.intro}</p>
+      </div>
+      <div class="content-block">
+        <h3>🗂️ الأنواع والتصنيفات</h3>
+        <div class="types-grid">${typesHTML}</div>
+      </div>
+      <div class="content-block">
+        <h3>📋 خطوات الإجراء</h3>
+        <ul class="step-list">${stepsHTML}</ul>
+      </div>
+      <div style="text-align:center;padding:2rem;">
+        <button class="btn-quiz btn-primary" onclick="closeTopic();showSection('quiz')">🧠 اختبر نفسك الآن</button>
+      </div>
+    </div>
+  `;
+}
+
+function buildPlaceholderDetail(t, id) {
+  const tips = [
+    'راجع المراجع الطبية المعتمدة للحصول على معلومات دقيقة.',
+    'طبّق ما تتعلمه على الحالات العملية في بيئة التدريب.',
+    'تذكر دائماً: أولوية سلامة المريض فوق كل اعتبار.',
+    'استشر المشرف الكلينيكي عند أي شك في الإجراءات.'
+  ];
+  const tip = tips[id % tips.length];
+
+  return `
+    <div class="detail-header">
+      <button class="detail-back" onclick="closeTopic()">✕ رجوع</button>
+      <div class="detail-icon">${t.icon}</div>
+      <div class="detail-title">${t.title}</div>
+      <div class="detail-subtitle">${t.category}</div>
+    </div>
+    <div class="detail-body">
+      <div class="content-block" style="text-align:center;padding:3rem;">
+        <div style="font-size:3rem;margin-bottom:1rem;">${t.icon}</div>
+        <h2 style="margin-bottom:1rem;">${t.title}</h2>
+        <p style="color:var(--text-muted);max-width:500px;margin:0 auto 1.5rem;line-height:1.8;">${t.desc}</p>
+        <div class="topic-meta" style="justify-content:center;margin-bottom:1.5rem;">${t.tags.map(tag=>`<span class="tag">${tag}</span>`).join('')}</div>
+        <div style="background:rgba(0,180,160,.08);border:1px solid rgba(0,180,160,.2);border-radius:12px;padding:1.5rem;max-width:450px;margin:0 auto 2rem;font-size:.95rem;line-height:1.8;color:#cde;">
+          💡 <strong style="color:var(--teal)">نصيحة مهنية:</strong><br>${tip}
+        </div>
+        <button class="btn-quiz btn-secondary" onclick="closeTopic()">← العودة للمواضيع</button>
+      </div>
+    </div>
+  `;
+}
+
+function closeTopic() {
+  document.getElementById('topic-detail').style.display='none';
+}
+
+// ═══════════════════════════════════════════════
+// QUIZ ENGINE
+// ═══════════════════════════════════════════════
+let quizState = {
+  questions: [], current: 0, score: 0, correct: 0, wrong: 0,
+  timeLeft: 300, timer: null, answered: false,
+  startTime: null, quizEnded: false
+};
+
+// Weekly quiz schedule — quiz resets every Monday
+function getNextQuizEndDate() {
+  const now = new Date();
+  const nextSun = new Date(now);
+  nextSun.setDate(now.getDate() + (7 - now.getDay()));
+  nextSun.setHours(23,59,59,0);
+  return nextSun;
+}
+
+function updateQuizCountdown() {
+  const end = getNextQuizEndDate();
+  const diff = end - Date.now();
+  if(diff <= 0) { document.getElementById('next-quiz-countdown').innerHTML=''; return; }
+  const h = Math.floor(diff/3600000);
+  const m = Math.floor((diff%3600000)/60000);
+  const d = Math.floor(h/24);
+  document.getElementById('next-quiz-countdown').innerHTML = `
+    <div class="countdown-wrap">
+      <div class="countdown-icon">⏳</div>
+      <div class="countdown-text">
+        <div class="ct">موعد انتهاء أسبوع المسابقة</div>
+        <div class="cv">${d} يوم — ${h%24} ساعة — ${m} دقيقة</div>
+      </div>
+    </div>`;
+}
+
+function startQuiz() {
+  const topicVal = document.getElementById('quizTopic').value;
+  let pool = topicVal === 'all' ? QUIZ_QUESTIONS :
+    QUIZ_QUESTIONS.filter(q=>q.topic==topicVal || q.topic==='all');
+  
+  // Shuffle and pick 10
+  pool = pool.sort(()=>Math.random()-.5).slice(0,Math.min(10,pool.length));
+  
+  quizState = {
+    questions: pool, current: 0, score: 0, correct: 0, wrong: 0,
+    timeLeft: 300, timer: null, answered: false,
+    startTime: Date.now(), quizEnded: false
+  };
+  
+  document.getElementById('quiz-start-card').style.display='none';
+  document.getElementById('quiz-play-area').style.display='block';
+  renderQuestion();
+  startQuizTimer();
+}
+
+function startQuizTimer() {
+  quizState.timer = setInterval(()=>{
+    quizState.timeLeft--;
+    updateTimerDisplay();
+    if(quizState.timeLeft <= 0) endQuiz('time');
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(quizState.timeLeft/60);
+  const s = quizState.timeLeft%60;
+  const el = document.querySelector('.quiz-timer');
+  if(el) {
+    el.textContent = `⏱ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if(quizState.timeLeft <= 60) el.classList.add('warning');
+  }
+}
+
+function renderQuestion() {
+  const q = quizState.questions[quizState.current];
+  const total = quizState.questions.length;
+  const prog = ((quizState.current)/total*100).toFixed(0);
+  
+  const labels = ['أ','ب','ج','د'];
+  const optsHTML = q.opts.map((o,i)=>`
+    <button class="option-btn" onclick="answerQ(${i})" id="opt${i}">
+      <span class="opt-label">${labels[i]}</span>
+      ${o}
+    </button>`).join('');
+
+  document.getElementById('quiz-play-area').innerHTML = `
+    <div class="quiz-header-bar">
+      <div class="quiz-timer">⏱ 05:00</div>
+      <div class="quiz-progress">
+        <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${prog}%"></div></div>
+        <div class="progress-text">سؤال ${quizState.current+1} من ${total}</div>
+      </div>
+      <div style="font-weight:700;color:var(--gold)">⭐ ${quizState.score}</div>
+    </div>
+    <div class="question-card">
+      <div class="q-num">السؤال ${quizState.current+1}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options-list">${optsHTML}</div>
+      <div id="explanation" style="display:none;"></div>
+    </div>
+    <div class="quiz-nav">
+      <button class="btn-quiz btn-secondary" onclick="endQuiz('manual')">إنهاء المسابقة</button>
+      <button class="btn-quiz btn-primary" id="nextBtn" style="display:none" onclick="nextQuestion()">السؤال التالي ←</button>
+    </div>
+  `;
+  updateTimerDisplay();
+  quizState.answered = false;
+}
+
+function answerQ(idx) {
+  if(quizState.answered) return;
+  quizState.answered = true;
+  const q = quizState.questions[quizState.current];
+  const correct = q.ans;
+  const isCorrect = idx === correct;
+  
+  // Style buttons
+  document.querySelectorAll('.option-btn').forEach((btn,i)=>{
+    btn.disabled = true;
+    if(i===correct) btn.classList.add('correct');
+    if(i===idx && !isCorrect) btn.classList.add('wrong');
+  });
+  
+  // Score: time bonus
+  if(isCorrect) {
+    const timeBonus = Math.floor(quizState.timeLeft/30);
+    const pts = 20 + timeBonus;
+    quizState.score += pts;
+    quizState.correct++;
+    showToast(`✅ صحيح! +${pts} نقطة`);
+  } else {
+    quizState.wrong++;
+    showToast('❌ خطأ — راجع الشرح أدناه');
+  }
+  
+  // Explanation
+  document.getElementById('explanation').style.display='block';
+  document.getElementById('explanation').innerHTML=`<div class="explanation-box">💡 <strong>الشرح:</strong> ${q.exp}</div>`;
+  document.getElementById('nextBtn').style.display='block';
+}
+
+function nextQuestion() {
+  quizState.current++;
+  if(quizState.current >= quizState.questions.length) {
+    endQuiz('complete');
+  } else {
+    renderQuestion();
+  }
+}
+
+function endQuiz(reason) {
+  if(quizState.quizEnded) return;
+  quizState.quizEnded = true;
+  clearInterval(quizState.timer);
+  
+  // Add score to leaderboard
+  addScore(quizState.score);
+  
+  const pct = quizState.questions.length > 0 ? Math.round(quizState.correct/quizState.questions.length*100) : 0;
+  let grade = pct >= 90 ? '🥇 ممتاز' : pct >= 75 ? '🥈 جيد جداً' : pct >= 60 ? '🥉 جيد' : '📚 تحتاج مزيداً من المراجعة';
+  
+  let reasonNote = '';
+  if(reason === 'time') reasonNote = `<div style="color:var(--red);margin-bottom:1rem;font-weight:600;">⏰ انتهى الوقت!</div>`;
+  
+  document.getElementById('quiz-play-area').innerHTML = `
+    <div class="result-card">
+      ${reasonNote}
+      <div style="font-size:3rem;margin-bottom:.5rem;">🎯</div>
+      <div class="result-score">${pct}%</div>
+      <div class="result-label">${grade}</div>
+      <div class="xp-gain">+${quizState.score} نقطة مكتسبة</div>
+      <div class="result-stats">
+        <div class="stat-box green"><div class="sv">${quizState.correct}</div><div class="sl">صحيح</div></div>
+        <div class="stat-box red"><div class="sv">${quizState.wrong}</div><div class="sl">خطأ</div></div>
+        <div class="stat-box gold"><div class="sv">${quizState.score}</div><div class="sl">نقاط</div></div>
+      </div>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-quiz btn-primary" onclick="resetQuiz()">🔄 مسابقة جديدة</button>
+        <button class="btn-quiz btn-secondary" onclick="showSection('leaderboard')">🏆 المتصدرون</button>
+      </div>
+    </div>`;
+}
+
+function resetQuiz() {
+  document.getElementById('quiz-start-card').style.display='block';
+  document.getElementById('quiz-play-area').style.display='none';
+  updateQuizCountdown();
+}
+
+// ═══════════════════════════════════════════════
+// LEADERBOARD
+// ═══════════════════════════════════════════════
+function renderLeaderboard() {
+  const lb = [...STATE.leaderboard].sort((a,b)=>b.score-a.score);
+  const wrap = document.getElementById('lbWrap');
+  if(!wrap) return;
+  
+  // Add some sample data if only 1 player
+  if(lb.length < 3) {
+    const samples = [
+      {name:'سارة العمري', score:450, badges:['🥇']},
+      {name:'محمد القحطاني', score:380, badges:['🎖️']},
+      {name:'نورة الغامدي', score:290, badges:[]},
+      {name:'أحمد السيد', score:210, badges:[]}
+    ];
+    samples.forEach(s => {
+      if(!lb.find(l=>l.name===s.name)) lb.push(s);
+    });
+    lb.sort((a,b)=>b.score-a.score);
+  }
+
+  const top3 = lb.slice(0,3);
+  const emojis = ['🥇','🥈','🥉'];
+  const podiumOrder = top3.length >= 3 ? [top3[1],top3[0],top3[2]] : top3;
+  
+  let podiumHTML = podiumOrder.map((p,i) => {
+    const origRank = top3.indexOf(p);
+    const sizes = [80,100,80];
+    return `<div class="podium-spot" style="flex:1;max-width:${sizes[i]}px;">
+      <div class="p-name">${p.name.split(' ')[0]}</div>
+      <div class="p-pts">${p.score} نقطة</div>
+      <div class="p-avatar" style="width:${i===1?90:70}px;height:${i===1?90:70}px;">${p.name.charAt(0)}</div>
+      <div class="podium-block">${emojis[origRank]}</div>
+    </div>`;
+  }).join('');
+
+  let rowsHTML = lb.map((p,i) => {
+    const rankClass = i===0?'top1':i===1?'top2':i===2?'top3':'';
+    const isMe = p.name === STATE.player;
+    return `<div class="lb-row ${isMe?'me':''}">
+      <div class="lb-rank ${rankClass}">${i<3?['🥇','🥈','🥉'][i]:i+1}</div>
+      <div class="lb-av" style="${isMe?'background:linear-gradient(135deg,var(--gold),#E09542)':''}">
+        ${p.name.charAt(0)}
+      </div>
+      <div class="lb-info">
+        <div class="lb-name">${p.name} ${isMe?'<span style="font-size:.7rem;color:var(--teal)">(أنت)</span>':''}</div>
+        <div class="lb-detail">${(p.badges||[]).join(' ') || 'لا شارات بعد'}</div>
+      </div>
+      <div class="lb-pts">${p.score}</div>
+    </div>`;
+  }).join('');
+
+  wrap.innerHTML = `
+    <div class="lb-podium">${podiumHTML}</div>
+    <div class="lb-table">${rowsHTML}</div>
+    <div style="text-align:center;margin-top:1.5rem;color:var(--text-muted);font-size:.85rem;">
+      يتجدد الترتيب أسبوعياً كل اثنين | آخر تحديث: الآن
+    </div>
+  `;
+}
+
+function addScore(pts) {
+  const me = STATE.leaderboard.find(l=>l.name===STATE.player);
+  if(me) {
+    me.score += pts;
+    STATE.score = me.score;
+  }
+  saveState();
+  updateTopBar();
+  renderLeaderboard();
+}
+
+// ═══════════════════════════════════════════════
+// VITALS SIMULATION
+// ═══════════════════════════════════════════════
+let vitalsInterval;
+const vitalsProfiles = {
+  normal: {hr:[68,75],bp:['120/80','118/78','122/82'],temp:[36.5,37.0],spo2:[97,99],rr:[14,18]},
+  hyper:  {hr:[85,95],bp:['160/100','165/105','158/98'],temp:[36.8,37.1],spo2:[96,98],rr:[16,20]},
+  tachy:  {hr:[110,130],bp:['130/85','125/80','135/88'],temp:[37.0,37.4],spo2:[95,97],rr:[20,24]},
+  fever:  {hr:[95,105],bp:['115/75','118/78'],temp:[38.5,39.2],spo2:[95,97],rr:[20,24]},
+  hypo:   {hr:[88,98],bp:['125/82'],temp:[36.9,37.2],spo2:[87,91],rr:[22,28]}
+};
+let currentProfile = 'normal';
+
+function setVital(id, val, statusId, isNormal, isHigh) {
+  document.getElementById(id).textContent = val;
+  const s = document.getElementById(statusId);
+  if(s) {
+    s.className = 'vital-status ' + (isNormal?'normal':isHigh?'high':'low');
+    s.textContent = isNormal?'طبيعي':isHigh?'مرتفع':'منخفض';
+  }
+}
+
+function simulatePatient(profile) {
+  currentProfile = profile;
+  const p = vitalsProfiles[profile];
+  const hr = Math.round(p.hr[0]+(p.hr[1]-p.hr[0])*Math.random());
+  const bp = p.bp[Math.floor(Math.random()*p.bp.length)];
+  const temp = (p.temp[0]+(p.temp[1]-p.temp[0])*Math.random()).toFixed(1);
+  const spo2 = Math.round(p.spo2[0]+(p.spo2[1]-p.spo2[0])*Math.random());
+  const rr = Math.round(p.rr[0]+(p.rr[1]-p.rr[0])*Math.random());
+
+  setVital('vHR', hr, 'vHR-status', hr>=60&&hr<=100, hr>100);
+  setVital('vBP', bp, 'vBP-status', bp==='120/80'||bp==='118/78'||bp==='122/82', bp.split('/')[0]>130);
+  setVital('vTemp', temp, 'vTemp-status', temp>=36.1&&temp<=37.2, temp>37.2);
+  setVital('vSPO2', spo2, 'vSPO2-status', spo2>=95, spo2<95);
+  setVital('vRR', rr, 'vRR-status', rr>=12&&rr<=20, rr>20);
+
+  showToast(`👤 محاكاة مريض: ${profile==='normal'?'طبيعي':profile==='hyper'?'ارتفاع ضغط':profile==='tachy'?'تسرع قلب':profile==='fever'?'حمى':'انخفاض أكسجين'}`);
+}
+
+function startVitalsAnimation() {
+  if(vitalsInterval) clearInterval(vitalsInterval);
+  vitalsInterval = setInterval(()=>simulatePatient(currentProfile), 5000);
+}
+
+// ═══════════════════════════════════════════════
+// ECG CANVAS
+// ═══════════════════════════════════════════════
+let ecgCanvas, ecgCtx, ecgX=0, ecgFrame=0;
+function startECG() {
+  ecgCanvas = document.getElementById('ecgCanvas');
+  if(!ecgCanvas) return;
+  ecgCanvas.width = ecgCanvas.offsetWidth || 800;
+  ecgCanvas.height = 80;
+  ecgCtx = ecgCanvas.getContext('2d');
+  animateECG();
+}
+
+function ecgWaveform(x) {
+  const cycle = x % 120;
+  if(cycle < 10) return 0;
+  if(cycle < 15) return -5;
+  if(cycle < 20) return 5;
+  if(cycle < 22) return 0;
+  if(cycle < 25) return -3;
+  if(cycle < 28) return 50;
+  if(cycle < 31) return -15;
+  if(cycle < 35) return 0;
+  if(cycle < 45) return 5;
+  if(cycle < 55) return 10;
+  if(cycle < 65) return 5;
+  if(cycle < 70) return 0;
+  return 0;
+}
+
+function animateECG() {
+  if(!ecgCtx) return;
+  const w = ecgCanvas.width, h = ecgCanvas.height;
+  const mid = h/2;
+  
+  ecgCtx.fillStyle='rgba(15,47,80,0.15)';
+  ecgCtx.fillRect(0,0,w,h);
+  
+  ecgCtx.strokeStyle='#00B4A0';
+  ecgCtx.lineWidth=2;
+  ecgCtx.shadowBlur=6;
+  ecgCtx.shadowColor='#00B4A0';
+  ecgCtx.beginPath();
+  ecgCtx.moveTo(ecgX, mid - ecgWaveform(ecgFrame));
+  ecgCtx.lineTo(ecgX+2, mid - ecgWaveform(ecgFrame+2));
+  ecgCtx.stroke();
+  
+  ecgX+=2; ecgFrame+=2;
+  if(ecgX > w) {
+    ecgX=0;
+    ecgCtx.clearRect(0,0,w,h);
+  }
+  requestAnimationFrame(animateECG);
+}
+
+// ═══════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const map = {topics:0,quiz:1,vitals:2,leaderboard:3};
+  if(map[name]!==undefined) tabs[map[name]].classList.add('active');
+  
+  if(name==='quiz') updateQuizCountdown();
+  if(name==='leaderboard') renderLeaderboard();
+  if(name==='vitals') { setTimeout(startECG,100); }
+}
+
+// ═══════════════════════════════════════════════
+// MODAL & TOAST
+// ═══════════════════════════════════════════════
+function showModal(icon, title, text) {
+  document.getElementById('modalIcon').innerHTML=icon;
+  document.getElementById('modalTitle').innerHTML=title;
+  document.getElementById('modalText').innerHTML=text;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// Enter on keypress
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && document.getElementById('entry-screen').style.display !== 'none') {
+    enterApp();
+  }
+});
+
+// Init countdown on load
+updateQuizCountdown();
+setInterval(updateQuizCountdown, 60000);
+
+// ═══════════════════════════════════════════════
+// ADMIN PANEL ENGINE
+// ═══════════════════════════════════════════════
+
+let ADMIN_PIN = '1234';
+let pinBuffer = '';
+let adminLoggedIn = false;
+let adminLog = [];
+let manualUnlocks = {};   // topicId -> true/false (override)
+let quizSettings = { duration: 300, points: 20 };
+let selectedBadges = [];
+
+// ── Load admin settings ──
+function loadAdminSettings() {
+  const saved = localStorage.getItem('nursingAdminSettings');
+  if(saved) {
+    const s = JSON.parse(saved);
+    if(s.pin) ADMIN_PIN = s.pin;
+    if(s.quizSettings) quizSettings = s.quizSettings;
+    if(s.manualUnlocks) manualUnlocks = s.manualUnlocks;
+    if(s.adminLog) adminLog = s.adminLog;
+  }
+}
+function saveAdminSettings() {
+  localStorage.setItem('nursingAdminSettings', JSON.stringify({
+    pin: ADMIN_PIN, quizSettings, manualUnlocks, adminLog
+  }));
+}
+loadAdminSettings();
+
+// ── Open / Close ──
+function openAdmin() {
+  document.getElementById('admin-overlay').classList.add('open');
+  if(!adminLoggedIn) {
+    document.getElementById('admin-login').style.display='block';
+    document.getElementById('admin-content').style.display='none';
+  }
+  pinBuffer = '';
+  renderPin();
+}
+function closeAdmin() {
+  document.getElementById('admin-overlay').classList.remove('open');
+}
+
+// ── PIN LOGIC ──
+function renderPin() {
+  for(let i=0;i<4;i++){
+    const d = document.getElementById('pd'+i);
+    if(i < pinBuffer.length) {
+      d.textContent = '●';
+      d.classList.add('filled');
+    } else {
+      d.textContent = '_';
+      d.classList.remove('filled');
+    }
+  }
+  document.getElementById('pinError').textContent = '';
+}
+function pinKey(k) {
+  if(pinBuffer.length < 4) {
+    pinBuffer += k;
+    renderPin();
+    if(pinBuffer.length === 4) setTimeout(pinEnter, 200);
+  }
+}
+function pinDel() {
+  pinBuffer = pinBuffer.slice(0,-1);
+  renderPin();
+}
+function pinEnter() {
+  if(pinBuffer === ADMIN_PIN) {
+    adminLoggedIn = true;
+    document.getElementById('admin-login').style.display='none';
+    document.getElementById('admin-content').style.display='block';
+    adminTab('leaderboard');
+    addAdminLog('تسجيل دخول ناجح', 'دخل المشرف إلى اللوحة');
+  } else {
+    document.getElementById('pinError').textContent = '❌ رمز خاطئ، حاول مجدداً';
+    document.getElementById('admin-login').querySelector('.admin-login-wrap').classList.add('shake');
+    setTimeout(()=>document.getElementById('admin-login').querySelector('.admin-login-wrap').classList.remove('shake'), 500);
+    pinBuffer = '';
+    renderPin();
+  }
+}
+// Keyboard support for PIN
+document.addEventListener('keydown', e => {
+  if(!document.getElementById('admin-overlay').classList.contains('open')) return;
+  if(adminLoggedIn) return;
+  if(e.key >= '0' && e.key <= '9') pinKey(e.key);
+  if(e.key === 'Backspace') pinDel();
+  if(e.key === 'Enter') pinEnter();
+});
+
+// ── TABS ──
+function adminTab(name) {
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.admin-panel').forEach(p=>p.classList.remove('active'));
+  const tabs = document.querySelectorAll('.admin-tab');
+  const map = {leaderboard:0,players:1,topics:2,settings:3,log:4};
+  if(map[name]!==undefined) tabs[map[name]].classList.add('active');
+  document.getElementById('ap-'+name).classList.add('active');
+
+  if(name==='leaderboard') renderAdminLb();
+  if(name==='players') renderAdminPlayers();
+  if(name==='topics') renderAdminTopics();
+  if(name==='settings') renderAdminSettings();
+  if(name==='log') renderAdminLog();
+}
+
+// ── LEADERBOARD ADMIN ──
+function renderAdminLb() {
+  const lb = [...STATE.leaderboard].sort((a,b)=>b.score-a.score);
+  
+  // Stats
+  const total = lb.length;
+  const topScore = lb[0]?.score || 0;
+  const avgScore = total ? Math.round(lb.reduce((s,p)=>s+p.score,0)/total) : 0;
+  document.getElementById('adminStats').innerHTML = `
+    <div class="admin-stat"><div class="as-val" style="color:var(--teal)">${total}</div><div class="as-lbl">مستخدم مسجل</div></div>
+    <div class="admin-stat"><div class="as-val" style="color:var(--gold)">${topScore}</div><div class="as-lbl">أعلى نقطة</div></div>
+    <div class="admin-stat"><div class="as-val" style="color:#ab47bc">${avgScore}</div><div class="as-lbl">متوسط النقاط</div></div>
+    <div class="admin-stat"><div class="as-val" style="color:#00C864">${STATE.completedTopics?.length||0}</div><div class="as-lbl">مواضيع مكتملة</div></div>
+  `;
+
+  const rankCls = i => i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-n';
+  const medals = ['🥇','🥈','🥉'];
+
+  const rows = lb.map((p,i) => `
+    <tr>
+      <td><span class="rank-badge ${rankCls(i)}">${i<3?medals[i]:i+1}</span></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:.8rem;">
+          <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--teal),#00876F);display:flex;align-items:center;justify-content:center;font-weight:800;">${p.name.charAt(0)}</div>
+          <div>
+            <div style="font-weight:700;">${p.name}</div>
+            <div style="font-size:.75rem;color:rgba(255,255,255,.35);">${(p.badges||[]).join(' ')||'—'}</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <input type="number" value="${p.score}" min="0"
+          style="width:90px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#fff;padding:.4rem .6rem;font-family:Tajawal,sans-serif;font-size:.9rem;outline:none;"
+          onchange="adminEditScore('${p.name}', this.value)">
+      </td>
+      <td style="font-size:1.2rem;">${(p.badges||[]).join(' ')||'—'}</td>
+      <td>
+        <div style="display:flex;gap:.5rem;">
+          <button class="abtn abtn-gold" onclick="adminEditBadges('${p.name}')" style="font-size:.8rem;padding:.4rem .8rem;">🏅 شارات</button>
+          <button class="abtn abtn-danger" onclick="adminDeletePlayer('${p.name}')" style="font-size:.8rem;padding:.4rem .8rem;">🗑️ حذف</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  document.getElementById('adminLbTable').innerHTML = `
+    <thead>
+      <tr>
+        <th style="width:50px;">الترتيب</th>
+        <th>المستخدم</th>
+        <th>النقاط</th>
+        <th>الشارات</th>
+        <th>إجراءات</th>
+      </tr>
+    </thead>
+    <tbody>${rows || '<tr><td colspan="5" style="text-align:center;color:rgba(255,255,255,.3);padding:2rem;">لا يوجد مستخدمون بعد</td></tr>'}</tbody>
+  `;
+}
+
+function adminAddPlayer() {
+  const name = document.getElementById('addPlayerName').value.trim();
+  const score = parseInt(document.getElementById('addPlayerScore').value) || 0;
+  if(!name) { showToast('⚠️ أدخل اسم المستخدم'); return; }
+  
+  const existing = STATE.leaderboard.find(l=>l.name===name);
+  if(existing) {
+    existing.score = score;
+    existing.badges = [...selectedBadges];
+    addAdminLog('تعديل مستخدم', `تم تعديل ${name} — نقاط: ${score}`);
+  } else {
+    STATE.leaderboard.push({name, score, badges:[...selectedBadges]});
+    addAdminLog('إضافة مستخدم', `تم إضافة ${name} بنقاط: ${score}`);
+  }
+  saveState();
+  renderAdminLb();
+  renderLeaderboard();
+  document.getElementById('addPlayerName').value='';
+  document.getElementById('addPlayerScore').value='';
+  selectedBadges=[];
+  document.querySelectorAll('.badge-opt').forEach(b=>b.classList.remove('sel'));
+  showToast(`✅ تم ${existing?'تعديل':'إضافة'}: ${name}`);
+}
+
+function adminDeletePlayer(name) {
+  if(!confirm(`هل أنت متأكد من حذف المستخدم: ${name}؟`)) return;
+  STATE.leaderboard = STATE.leaderboard.filter(l=>l.name!==name);
+  saveState();
+  renderAdminLb();
+  renderLeaderboard();
+  addAdminLog('حذف مستخدم', `تم حذف: ${name}`);
+  showToast(`🗑️ تم حذف: ${name}`);
+}
+
+function adminEditScore(name, val) {
+  const p = STATE.leaderboard.find(l=>l.name===name);
+  if(p) {
+    p.score = parseInt(val) || 0;
+    saveState();
+    renderLeaderboard();
+    addAdminLog('تعديل نقاط', `${name}: ${val} نقطة`);
+    showToast(`✅ تم تحديث نقاط: ${name}`);
+  }
+}
+
+function adminEditBadges(name) {
+  const p = STATE.leaderboard.find(l=>l.name===name);
+  if(!p) return;
+  const all = ['🥇','🥈','🥉','🎖️','⭐','🏅','💎','🔥','👑','💉','🏥','✅'];
+  const cur = p.badges || [];
+  const selected = prompt(`شارات ${name} (أدخل رموز مفصولة بمسافة):\nالمتاحة: ${all.join(' ')}\nالحالية: ${cur.join(' ')||'لا يوجد'}`, cur.join(' '));
+  if(selected === null) return;
+  p.badges = selected.trim() ? selected.trim().split(/\s+/) : [];
+  saveState();
+  renderAdminLb();
+  renderLeaderboard();
+  addAdminLog('تعديل شارات', `${name}: ${p.badges.join(' ')||'—'}`);
+  showToast(`🏅 تم تحديث شارات: ${name}`);
+}
+
+function toggleBadge(el, badge) {
+  el.classList.toggle('sel');
+  if(el.classList.contains('sel')) {
+    selectedBadges.push(badge);
+  } else {
+    selectedBadges = selectedBadges.filter(b=>b!==badge);
+  }
+}
+
+// ── PLAYERS ADMIN ──
+function renderAdminPlayers() {
+  const q = (document.getElementById('playerSearch')?.value||'').toLowerCase();
+  const lb = STATE.leaderboard.filter(p=>!q||p.name.toLowerCase().includes(q));
+  lb.sort((a,b)=>b.score-a.score);
+
+  const rows = lb.map((p,i) => `
+    <div style="display:flex;align-items:center;gap:1rem;padding:1rem;border-bottom:1px solid rgba(255,255,255,.05);">
+      <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--teal),#00876F);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">${p.name.charAt(0)}</div>
+      <div style="flex:1;">
+        <div style="font-weight:700;">${p.name}</div>
+        <div style="font-size:.8rem;color:rgba(255,255,255,.4);">نقاط: ${p.score} • شارات: ${(p.badges||[]).join(' ')||'—'}</div>
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+        <button class="abtn abtn-info" onclick="adminBoostScore('${p.name}',50)" style="font-size:.78rem;padding:.35rem .7rem;">+50 نقطة</button>
+        <button class="abtn abtn-info" onclick="adminBoostScore('${p.name}',-50)" style="font-size:.78rem;padding:.35rem .7rem;">-50 نقطة</button>
+        <button class="abtn abtn-danger" onclick="adminDeletePlayer('${p.name}')" style="font-size:.78rem;padding:.35rem .7rem;">🗑️ حذف</button>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('adminPlayersTable').innerHTML = `
+    <div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;overflow:hidden;">
+      ${rows || '<div style="text-align:center;padding:3rem;color:rgba(255,255,255,.3);">لا يوجد مستخدمون</div>'}
+    </div>
+  `;
+}
+
+function adminBoostScore(name, amount) {
+  const p = STATE.leaderboard.find(l=>l.name===name);
+  if(p) {
+    p.score = Math.max(0, p.score + amount);
+    saveState();
+    renderAdminPlayers();
+    renderLeaderboard();
+    addAdminLog('تعديل نقاط', `${name}: ${amount>0?'+':''}${amount} نقطة (الإجمالي: ${p.score})`);
+    showToast(`✅ ${name}: ${amount>0?'+':''}${amount} نقطة`);
+  }
+}
+
+function adminClearAll() {
+  if(!confirm('تحذير! سيتم حذف جميع بيانات المستخدمين والنقاط. هل أنت متأكد؟')) return;
+  STATE.leaderboard = [];
+  STATE.completedTopics = [];
+  STATE.score = 0;
+  saveState();
+  renderAdminPlayers();
+  renderLeaderboard();
+  addAdminLog('مسح كامل', 'تم مسح جميع بيانات المستخدمين');
+  showToast('🗑️ تم مسح جميع البيانات');
+}
+
+function adminResetScores() {
+  if(!confirm('سيتم تصفير نقاط جميع المستخدمين. هل أنت متأكد؟')) return;
+  STATE.leaderboard.forEach(p=>p.score=0);
+  saveState();
+  renderAdminPlayers();
+  renderLeaderboard();
+  addAdminLog('تصفير نقاط', 'تم تصفير نقاط جميع المستخدمين');
+  showToast('🔄 تم تصفير جميع النقاط');
+}
+
+// ── TOPICS ADMIN ──
+function renderAdminTopics() {
+  const rows = TOPICS.map((t, i) => {
+    const autoUnlocked = isUnlocked(i);
+    const manualState = manualUnlocks[i];
+    const isOpen = manualState === true || (manualState !== false && autoUnlocked);
+    const days = getDaysUntilUnlock(i);
+    return `
+      <tr>
+        <td style="font-size:1.3rem;text-align:center;">${t.icon}</td>
+        <td>
+          <div style="font-weight:600;font-size:.9rem;">${t.title}</div>
+          <div style="font-size:.75rem;color:rgba(255,255,255,.35);">${t.category}</div>
+        </td>
+        <td style="text-align:center;">
+          <span style="font-size:.8rem;padding:.3rem .8rem;border-radius:50px;${isOpen?'background:rgba(0,200,100,.12);color:#00C864;border:1px solid rgba(0,200,100,.25)':'background:rgba(230,57,70,.12);color:#ff8080;border:1px solid rgba(230,57,70,.25)'}">
+            ${isOpen?'🔓 مفتوح':'🔒 مقفل'}
+          </span>
+          ${!autoUnlocked && manualState !== true ? `<div style="font-size:.72rem;color:rgba(255,180,60,.6);margin-top:.3rem;">بعد ${days} يوم</div>` : ''}
+        </td>
+        <td style="text-align:center;">
+          <label class="switch">
+            <input type="checkbox" ${isOpen?'checked':''} onchange="adminToggleTopic(${i}, this.checked)">
+            <span class="slider"></span>
+          </label>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('adminTopicsTable').innerHTML = `
+    <table class="admin-table">
+      <thead><tr>
+        <th style="width:40px;text-align:center;"></th>
+        <th>الموضوع</th>
+        <th style="text-align:center;">الحالة</th>
+        <th style="text-align:center;">تبديل</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function adminToggleTopic(id, open) {
+  manualUnlocks[id] = open;
+  saveAdminSettings();
+  renderAdminTopics();
+  renderTopics();
+  addAdminLog(open?'فتح موضوع':'قفل موضوع', `الموضوع: ${TOPICS[id].title}`);
+  showToast(`${open?'🔓 تم فتح':'🔒 تم قفل'}: ${TOPICS[id].title}`);
+}
+
+function adminUnlockAll() {
+  TOPICS.forEach((_,i)=>manualUnlocks[i]=true);
+  saveAdminSettings();
+  renderAdminTopics();
+  renderTopics();
+  addAdminLog('فتح جميع المواضيع', 'تم فتح 50 موضوعاً');
+  showToast('🔓 تم فتح جميع المواضيع');
+}
+
+function adminLockAll() {
+  TOPICS.forEach((_,i)=>{ if(i>1) manualUnlocks[i]=false; });
+  saveAdminSettings();
+  renderAdminTopics();
+  renderTopics();
+  addAdminLog('قفل جميع المواضيع', 'تم قفل المواضيع (ما عدا الأول والثاني)');
+  showToast('🔒 تم قفل المواضيع');
+}
+
+function adminResetUnlock() {
+  manualUnlocks = {};
+  saveAdminSettings();
+  renderAdminTopics();
+  renderTopics();
+  addAdminLog('إعادة الجدول', 'تم إعادة جدول الفتح التلقائي');
+  showToast('🔄 تم إعادة الجدول الطبيعي');
+}
+
+// Override isUnlocked to respect admin overrides
+const _origIsUnlocked = isUnlocked;
+// Patch isUnlocked globally
+window.isUnlocked = function(topicId) {
+  if(manualUnlocks[topicId] === true) return true;
+  if(manualUnlocks[topicId] === false) return false;
+  return _origIsUnlocked(topicId);
+};
+
+// ── SETTINGS ADMIN ──
+function renderAdminSettings() {
+  document.getElementById('quizDuration').value = quizSettings.duration;
+  document.getElementById('quizPoints').value = quizSettings.points;
+  document.getElementById('sysInfo').innerHTML = `
+    <div>📅 تاريخ اليوم: <strong style="color:#fff">${new Date().toLocaleDateString('ar-SA',{year:'numeric',month:'long',day:'numeric'})}</strong></div>
+    <div>👥 إجمالي المستخدمين: <strong style="color:#fff">${STATE.leaderboard.length}</strong></div>
+    <div>📚 المواضيع المفتوحة يدوياً: <strong style="color:#fff">${Object.values(manualUnlocks).filter(v=>v===true).length}</strong></div>
+    <div>🔒 الرمز الحالي: <strong style="color:#ff8080">****</strong></div>
+    <div>💾 حجم البيانات: <strong style="color:#fff">${Math.round(JSON.stringify(STATE).length/1024*10)/10} KB</strong></div>
+    <div>🗓️ تاريخ بدء المنصة: <strong style="color:#fff">${STATE.startDate?new Date(STATE.startDate).toLocaleDateString('ar-SA',{year:'numeric',month:'long',day:'numeric'}):'—'}</strong></div>
+  `;
+}
+
+function changePin() {
+  const n = document.getElementById('newPin').value.trim();
+  const c = document.getElementById('confirmPin').value.trim();
+  if(n.length !== 4 || isNaN(n)) { showToast('⚠️ الرمز يجب أن يكون 4 أرقام'); return; }
+  if(n !== c) { showToast('⚠️ الرمزان غير متطابقين'); return; }
+  ADMIN_PIN = n;
+  saveAdminSettings();
+  document.getElementById('newPin').value='';
+  document.getElementById('confirmPin').value='';
+  addAdminLog('تغيير الرمز', 'تم تغيير رمز المشرف بنجاح');
+  showToast('✅ تم تغيير رمز المشرف');
+}
+
+function saveQuizSettings() {
+  const d = parseInt(document.getElementById('quizDuration').value)||300;
+  const p = parseInt(document.getElementById('quizPoints').value)||20;
+  quizSettings = {duration: Math.max(60,d), points: Math.max(5,p)};
+  saveAdminSettings();
+  addAdminLog('إعدادات مسابقة', `المدة: ${d}ث — النقاط: ${p}/سؤال`);
+  showToast('✅ تم حفظ إعدادات المسابقة');
+}
+
+// ── LOG ──
+function addAdminLog(action, detail) {
+  const now = new Date().toLocaleTimeString('ar-SA');
+  adminLog.unshift({time:now, action, detail});
+  if(adminLog.length > 100) adminLog.pop();
+  saveAdminSettings();
+}
+
+function renderAdminLog() {
+  const box = document.getElementById('adminLogBox');
+  if(!adminLog.length) {
+    box.innerHTML = '<div style="color:rgba(255,255,255,.3);text-align:center;padding:2rem;">لا توجد أنشطة مسجلة</div>';
+    return;
+  }
+  box.innerHTML = adminLog.map(e=>`
+    <div class="log-entry">
+      <span class="log-time">[${e.time}]</span>
+      <span class="log-action"> ${e.action}: </span>
+      <span>${e.detail}</span>
+    </div>
+  `).join('');
+}
+
+function clearLog() {
+  if(!confirm('مسح سجل الأنشطة؟')) return;
+  adminLog = [];
+  saveAdminSettings();
+  renderAdminLog();
+}
+</script>
+</body>
+</html>
